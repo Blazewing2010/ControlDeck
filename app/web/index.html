@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e1f15">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Control Deck</title>
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" hidden>
+  <header>
+    <h1 id="title"></h1>
+    <div id="air"></div>
+    <div id="status"></div>
+    <button id="undo" class="quiet" hidden>Undo</button>
+    <button id="edit" class="quiet"></button>
+    <button id="gear" class="quiet square" aria-label="Setup"></button>
+  </header>
+  <nav id="tabs" aria-label="Deck pages"></nav>
+  <div id="body">
+    <main id="grid"></main>
+    <aside id="side">
+      <section id="monitor" aria-label="On stream now"><div id="tally"><div id="picture"><img id="shot" alt="" hidden><p id="nopic"></p></div><div id="under"><span>Program</span><span id="scene"></span></div></div></section>
+      <section id="faders" aria-label="Sound levels"></section>
+      <section id="chat" aria-label="Twitch chat"><h2>Chat</h2><div id="lines"></div><form id="say"><input id="sayText" aria-label="Message to chat" placeholder="Say something" maxlength="500" autocomplete="off"><button class="bright">Send</button></form></section>
+    </aside>
+    <aside id="builder" aria-label="Button builder" hidden></aside>
+  </div>
+</div>
+<div id="setup" role="dialog" aria-modal="true" aria-label="Setup" hidden></div>
+<form id="pair" hidden>
+  <h1>Control Deck</h1>
+  <p>On your computer, open the deck, press the gear, and look under Screens for a six digit code.</p>
+  <label for="pairName">Name this screen</label><input id="pairName" maxlength="40" autocomplete="off">
+  <label for="pairPin">Code</label><input id="pairPin" inputmode="numeric" maxlength="6" autocomplete="off">
+  <button class="bright">Connect</button>
+  <p id="pairError" role="alert"></p>
+</form>
+<div id="lost" hidden>Lost touch with your computer. Trying again.</div>
+<div id="toast" role="status" hidden></div>
+<script src="actions.js"></script>
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

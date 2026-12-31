@@ -1,0 +1,11 @@
+# Sign-ins, device keys and personal buttons. Never commit these.
+app/data/
+# Android signing key
+*.keystore
+*.pass
+# Downloaded or built
+app/node.exe
+app/node.exe.part
+node_modules/
+release/
+test/*.png

@@ -1,0 +1,1 @@
+<resources><style name="Deck" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowBackground">@color/bg</item><item name="android:statusBarColor">@color/bg</item><item name="android:navigationBarColor">@color/bg</item><item name="android:colorAccent">@color/on</item></style><color name="bg">#1a1310</color><color name="on">#dfae55</color></resources>

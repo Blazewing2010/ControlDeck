@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "scripts": {
+    "test": "node --test --test-force-exit engine.test.js",
+    "ui": "node ui.js ."
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "ws": "8.23.4"
+  }
+}

@@ -1,0 +1,32 @@
+CONTROL DECK
+
+START
+1. Right-click the zip, choose Extract All, and put the folder somewhere permanent, such as Documents.
+2. Double-click "Control Deck". The first start downloads its engine (Node.js) from nodejs.org.
+   If Windows says it does not recognize the file, choose More info, then Run anyway.
+3. If Windows Firewall asks, allow it on Private networks. Your tablet and phones need this.
+   Your home Wi-Fi must be set to Private in Windows network settings.
+
+CONNECT OBS
+In OBS open Tools, WebSocket Server Settings, and tick Enable WebSocket server.
+The deck reads the password by itself.
+
+CONNECT TWITCH
+1. Go to dev.twitch.tv/console/apps and register an application. Twitch asks for two-factor sign-in first.
+2. Name: anything not already taken. OAuth Redirect URL: http://localhost
+   Category: Broadcaster Suite. Client Type: Public.
+3. Copy the Client ID into Setup (the gear), under Twitch, and approve the code Twitch shows.
+   Never share a Client Secret. The deck does not need one.
+
+ADD A TABLET OR PHONE
+Open Setup (the gear) on the computer and scan the code under Screens.
+For the full-screen Android app, open the address shown there that ends in control-deck.apk.
+Android will ask you to allow installs from your browser, because this app is not from the Play Store.
+A tablet used as a third monitor through Spacedesk needs none of this: drag the deck window onto it.
+
+GOOD TO KNOW
+- Closing the window leaves the deck running for your other screens. Stop it from Setup.
+- Buttons, settings and sign-ins are in app\data. Copy that folder to back up. Do not share it.
+- A paired screen can control this computer. Only pair your own devices, and only use it on your home network.
+- Windows will not let the deck press keys in a program that runs as administrator.
+- To update, stop the deck, then extract the new version over the old folder. app\data is kept.
