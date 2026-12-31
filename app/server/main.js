@@ -188,7 +188,7 @@ function openWindow() {
   p.on('error', (e) => log('window: ' + e.message)); p.unref();
 }
 (async () => {
-  const other = await fetch(`http://127.0.0.1:${PORT}/api/hello`, { signal: AbortSignal.timeout(8000) }).then((r) => r.json()).catch(() => null);
+  const other = await new Promise((done) => http.get({ host: '127.0.0.1', port: PORT, path: '/api/hello', timeout: 8000 }, (r) => { let t = ''; r.on('data', (d) => { t += d; }); r.on('end', () => { try { done(JSON.parse(t)); } catch { done(null); } }); }).on('timeout', function () { this.destroy(); }).on('error', () => done(null)));
   if (other && other.app === 'control-deck') { if (!QUIET) openWindow(); return setTimeout(() => process.exit(0), 500); }
   server.listen(PORT, '0.0.0.0', () => {
     log('Control Deck is running on port ' + PORT);
