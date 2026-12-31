@@ -9,8 +9,8 @@ A stream deck of your own for OBS, Twitch and Windows. It runs on the streaming 
 
 ## Install
 
-1. Download [Control-Deck-1.0.1.zip](download/Control-Deck-1.0.1.zip) and extract all of it somewhere permanent, such as Documents.
-2. Double-click **Control Deck**. The first start downloads Node.js from nodejs.org and checks it against a known fingerprint.
+1. Download the zip and extract all of it somewhere permanent, such as Documents.
+2. Double-click **Control Deck**. It includes Node.js, so there is nothing else to download.
 3. Press the gear to connect OBS and Twitch and to pair other screens.
 
 [Read me first.txt](Read%20me%20first.txt) has the full steps, including the OBS and Twitch settings.
@@ -19,7 +19,7 @@ A stream deck of your own for OBS, Twitch and Windows. It runs on the streaming 
 
 - Deck traffic is plain HTTP on your home network. Do not open port 4747 to the internet.
 - A paired screen can control the PC. Pair only your own devices.
-- `app/data` holds sign-ins and device keys. Git ignores it. Do not share it.
+- `%LOCALAPPDATA%\Control Deck` (or `app/data` in older copies) holds sign-ins and device keys. Do not share it.
 
 ## Press a button from another program
 
@@ -42,7 +42,8 @@ Authorization: Bearer YOUR-KEY
 | `app/web` | The deck itself, plus the built Android app |
 | `android` | Source for the Android app |
 | `test` | Tests that use a simulated OBS and Twitch |
-| `download` | The ready-to-install package |
+| `download` | An older 1.0.1 package |
+| `windows` | The Windows launcher and the script that builds the public download |
 
 The server has no packages to install. It needs Node.js 24 or newer:
 
