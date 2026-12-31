@@ -53,7 +53,7 @@ aside{width:clamp(300px,25vw,400px);flex:none;overflow-y:auto;scrollbar-width:th
 #say{display:flex;gap:8px}#say button{flex:none}
 #builder{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
 #builder>*{flex:none}
-#builder .final{flex-wrap:nowrap;position:sticky;bottom:-16px;margin:0 -16px;padding:10px 16px;background:var(--panel);border-top:1px solid var(--line)}#builder h2{font-size:27px}.f{display:grid;gap:5px}.f>label,.f>b{font-weight:700}
+#builder .final button{white-space:nowrap;padding-inline:12px}#builder .final{flex-wrap:nowrap;position:sticky;bottom:-16px;margin:0 -16px;padding:10px 16px;background:var(--panel);border-top:1px solid var(--line)}#builder h2{font-size:27px}.f{display:grid;gap:5px}.f>label,.f>b{font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font-size:15px;padding:0 11px}.chips [aria-pressed=true],.apps [aria-pressed=true]{background:var(--on);color:var(--dark)}
 .chips.tall{max-height:204px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
 .apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.apps button{padding:0 4px}

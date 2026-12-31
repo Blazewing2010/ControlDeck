@@ -24,7 +24,7 @@ const read = (n, or) => {
   return or();
 };
 const write = (n, v) => { const f = file(n); fs.writeFileSync(f + '.new', JSON.stringify(v, null, 1)); try { fs.copyFileSync(f, f + '.bak'); } catch { /* first save */ } fs.renameSync(f + '.new', f); };
-const log = (m) => { const l = `${new Date().toISOString()} ${m}`; console.log(l); try { if (fs.existsSync(file('log.txt')) && fs.statSync(file('log.txt')).size > 5e5) fs.renameSync(file('log.txt'), file('log-old.txt')); fs.appendFileSync(file('log.txt'), l + '\n'); } catch { /* logging must never stop the deck */ } };
+const log = (m) => { const l = `${new Date().toISOString()} ${m}`; try { console.log(l); } catch { /* no window to print to */ } try { if (fs.existsSync(file('log.txt')) && fs.statSync(file('log.txt')).size > 5e5) fs.renameSync(file('log.txt'), file('log-old.txt')); fs.appendFileSync(file('log.txt'), l + '\n'); } catch { /* logging must never stop the deck */ } };
 process.on('unhandledRejection', (e) => log('error: ' + (e && e.stack || e)));
 process.on('uncaughtException', (e) => { log('error: ' + e.stack); if (e.code === 'EADDRINUSE') process.exit(1); });
 
@@ -188,7 +188,7 @@ function openWindow() {
   p.on('error', (e) => log('window: ' + e.message)); p.unref();
 }
 (async () => {
-  const other = await fetch(`http://127.0.0.1:${PORT}/api/hello`, { signal: AbortSignal.timeout(1500) }).then((r) => r.json()).catch(() => null);
+  const other = await fetch(`http://127.0.0.1:${PORT}/api/hello`, { signal: AbortSignal.timeout(8000) }).then((r) => r.json()).catch(() => null);
   if (other && other.app === 'control-deck') { if (!QUIET) openWindow(); return setTimeout(() => process.exit(0), 500); }
   server.listen(PORT, '0.0.0.0', () => {
     log('Control Deck is running on port ' + PORT);
