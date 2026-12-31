@@ -1,32 +1,50 @@
-CONTROL DECK
+CONTROL DECK 1.1.0
+
+A stream deck for OBS, Twitch and Windows that runs on any screen in the house.
+Needs 64-bit Windows 10 or 11.
 
 START
 1. Right-click the zip, choose Extract All, and put the folder somewhere permanent, such as Documents.
-2. Double-click "Control Deck". The first start downloads its engine (Node.js) from nodejs.org.
-   If Windows says it does not recognize the file, choose More info, then Run anyway.
-3. If Windows Firewall asks, allow it on Private networks. Your tablet and phones need this.
-   Your home Wi-Fi must be set to Private in Windows network settings.
+2. Double-click "Control Deck".
+   If Windows says it protected your PC, choose More info, then Run anyway. Windows shows this for new
+   programs that do not have a paid signing certificate.
+3. If Windows Firewall asks about Node.js, allow it on Private networks. Tablets and phones need this.
+   Your home network should also be set to Private in Windows network settings.
 
-CONNECT OBS
+CONNECT OBS (version 28 or newer)
 In OBS open Tools, WebSocket Server Settings, and tick Enable WebSocket server.
-The deck reads the password by itself.
+The deck reads the password by itself and makes buttons for your scenes, sources and sound.
 
-CONNECT TWITCH
-1. Go to dev.twitch.tv/console/apps and register an application. Twitch asks for two-factor sign-in first.
-2. Name: anything not already taken. OAuth Redirect URL: http://localhost
-   Category: Broadcaster Suite. Client Type: Public.
-3. Copy the Client ID into Setup (the gear), under Twitch, and approve the code Twitch shows.
-   Never share a Client Secret. The deck does not need one.
+CONNECT TWITCH (optional)
+Press the gear for Setup, then follow the steps under Twitch.
+Clips, markers and ads work only while you are live. Ads, polls and predictions need Affiliate or Partner.
 
 ADD A TABLET OR PHONE
-Open Setup (the gear) on the computer and scan the code under Screens.
-For the full-screen Android app, open the address shown there that ends in control-deck.apk.
-Android will ask you to allow installs from your browser, because this app is not from the Play Store.
-A tablet used as a third monitor through Spacedesk needs none of this: drag the deck window onto it.
+Open Setup on the computer, scan the code under Screens, and enter the six digits.
+Any device with an up-to-date browser on the same network works. There is nothing to install on it.
+There is also an early Android app. Its address is under Screens in Setup.
+
+MAKE YOUR OWN BUTTONS
+Press Program buttons, then tap a button to change it or Add to make one.
 
 GOOD TO KNOW
 - Closing the window leaves the deck running for your other screens. Stop it from Setup.
-- Buttons, settings and sign-ins are in app\data. Copy that folder to back up. Do not share it.
-- A paired screen can control this computer. Only pair your own devices, and only use it on your home network.
+- A paired screen can control this computer. Pair only your own devices, on a network you trust.
+  Deck traffic is not encrypted. Never open port 4747 to the internet.
 - Windows will not let the deck press keys in a program that runs as administrator.
-- To update, stop the deck, then extract the new version over the old folder. app\data is kept.
+- The deck talks only to your devices, OBS and Twitch, plus whatever your own buttons open.
+  It has no accounts, ads or tracking of its own.
+
+YOUR SETTINGS
+Buttons and sign-ins are kept in %LOCALAPPDATA%\Control Deck. Copy that folder to back them up.
+Do not share it: it holds your sign-ins.
+
+UPDATE
+Press Stop the deck in Setup, then extract the new version. Your settings are kept.
+
+REMOVE
+In Setup, turn off Start the deck when I sign in, then press Stop the deck.
+Delete this folder, any Control Deck desktop shortcut, and %LOCALAPPDATA%\Control Deck.
+
+Not made or endorsed by Twitch, the OBS Project or Elgato. Their names belong to their owners.
+Licences for the parts made by others are in app\licenses.

@@ -231,6 +231,10 @@ function drawSetup() {
   const box = $('setup'), o = st.obs, t = st.twitch, at = box.scrollTop, redo = async () => { info = await ask('setup'); drawSetup(); };
   const ext = (href, text) => el('a', { href, target: '_blank', rel: 'noopener' }, text);
   const qr = () => { try { const q = qrcode(0, 'M'); q.addData(info.urls[0]); q.make(); const d = el('div', { id: 'qr', role: 'img', 'aria-label': 'QR code for this deck' }); d.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); return d; } catch (e) { return null; } };
+  const byHand = () => [
+    el('p', {}, 'Twitch asks every program to have its own ID. You make yours once:'),
+            el('ol', {}, el('li', {}, 'Go to ', ext('https://dev.twitch.tv/console/apps', 'your Twitch developer apps'), ' and press Register Your Application. Twitch needs two-factor sign-in turned on.'), el('li', {}, 'Name it anything, such as your channel name plus Deck.'), el('li', {}, 'For OAuth Redirect URLs, enter ', el('code', {}, 'http://localhost'), '.'), el('li', {}, 'For Category, choose Broadcaster Suite. For Client Type, choose Public.'), el('li', {}, 'Create it, open Manage, and copy the Client ID here.')),
+            (() => { const c = el('input', { id: 'cid', placeholder: 'Client ID', value: info.clientId, autocomplete: 'off' }); return el('div', { className: 'row' }, el('div', { className: 'grow' }, c), btn('Connect Twitch', tried(() => ask('twitch', { clientId: c.value })), { className: 'gold' })); })()];
   const parts = [
     el('section', {}, el('h2', {}, 'OBS'),
       el('p', { className: o.connected ? 'good' : 'bad' }, o.connected ? `Connected. Collection: ${o.coll}. Profile: ${o.profile}.` : o.problem + '.'),
@@ -240,9 +244,7 @@ function drawSetup() {
       t.connected ? [el('p', { className: 'good' }, 'Connected as ' + t.login + '.'), btn('Disconnect Twitch', tried(() => ask('twitchout')))] :
         t.signin ? [el('p', {}, 'Open this page and check that the code matches, then allow the deck:'), el('div', { className: 'big' }, t.signin.code), /^https:\/\/(www\.)?twitch\.tv\//.test(t.signin.url) ? ext(t.signin.url, 'Open Twitch to finish') : t.signin.url, el('p', {}, 'This screen updates by itself when you are done.')] :
           [t.problem ? el('p', { className: 'bad' }, t.problem) : null,
-            el('p', {}, 'Twitch asks every program to have its own ID. You make yours once:'),
-            el('ol', {}, el('li', {}, 'Go to ', ext('https://dev.twitch.tv/console/apps', 'your Twitch developer apps'), ' and press Register Your Application. Twitch needs two-factor sign-in turned on.'), el('li', {}, 'Name it anything, such as your channel name plus Deck.'), el('li', {}, 'For OAuth Redirect URLs, enter ', el('code', {}, 'http://localhost'), '.'), el('li', {}, 'For Category, choose Broadcaster Suite. For Client Type, choose Public.'), el('li', {}, 'Create it, open Manage, and copy the Client ID here.')),
-            (() => { const c = el('input', { id: 'cid', placeholder: 'Client ID', value: info.clientId, autocomplete: 'off' }); return el('div', { className: 'row' }, el('div', { className: 'grow' }, c), btn('Connect Twitch', tried(() => ask('twitch', { clientId: c.value })), { className: 'gold' })); })()]),
+            ...(info.easy ? [btn('Connect Twitch', tried(() => ask('twitch', {})), { className: 'gold' }), el('details', {}, el('summary', {}, 'Use my own Twitch Client ID'), ...byHand())] : byHand())]),
     el('section', {}, el('h2', {}, 'Screens'),
       el('p', {}, 'On a tablet or phone on the same network, scan this or type the address, then enter the code.'),
       el('div', { className: 'row', css: { 'align-items': 'flex-start', gap: '18px' } }, info.urls.length ? qr() : null, el('div', { className: 'f' }, el('b', {}, 'Address'), ...info.urls.map((u) => el('code', {}, u)), el('b', {}, 'Code'), el('div', { className: 'big' }, info.pin))),
@@ -259,7 +261,8 @@ function drawSetup() {
     el('section', {}, el('h2', {}, 'Other programs'),
       el('p', {}, 'Another program can press any button by name. Make it a key, then have it send this:'),
       el('code', {}, `POST ${location.origin}/api/press`), el('code', {}, 'Authorization: Bearer YOUR-KEY'), el('code', {}, '{ "id": "Clip that" }'),
-      btn('Make a key', tried(async (e) => { const r = await ask('program', { name: 'Another program' }); e.target.replaceWith(el('div', { className: 'f' }, el('b', {}, 'Copy this now. It is shown once.'), el('code', {}, r.key))); })))
+      btn('Make a key', tried(async (e) => { const r = await ask('program', { name: 'Another program' }); e.target.replaceWith(el('div', { className: 'f' }, el('b', {}, 'Copy this now. It is shown once.'), el('code', {}, r.key))); }))),
+    el('section', {}, el('h2', {}, 'About'), el('p', {}, 'Control Deck ' + info.version + '. Your buttons and sign-ins are kept here:'), el('code', {}, info.data))
   ];
   box.replaceChildren(el('div', { className: 'wrap' }, el('div', { className: 'row' }, el('h1', { className: 'grow' }, 'Setup'), btn('Back to the deck', () => { setupOpen = false; box.hidden = true; $('app').hidden = false; draw(); }, { className: 'gold' })), el('div', { className: 'cols' }, ...parts.filter(Boolean))));
   box.hidden = false; $('app').hidden = true; box.scrollTop = at;

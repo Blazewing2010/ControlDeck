@@ -10,7 +10,11 @@ const { first, seed, uid } = require('./defaults.js');
 const { A } = require('../web/actions.js');
 
 const ROOT = path.join(__dirname, '..'), WEB = path.join(ROOT, 'web');
-const DATA = process.env.DECK_DATA || path.join(ROOT, 'data');
+// Settings live in the Windows profile, so that a new version never replaces them. An older copy keeps the folder it already uses.
+const HERE = path.join(ROOT, 'data');
+const DATA = process.env.DECK_DATA || (fs.existsSync(path.join(HERE, 'secrets.json')) || !WIN || !process.env.LOCALAPPDATA ? HERE : path.join(process.env.LOCALAPPDATA, 'Control Deck'));
+const VERSION = '1.1.0';
+const { clientId: OURS } = require('./twitch-app.json'); // when set, people can sign in to Twitch without registering anything
 const PORT = +process.env.DECK_PORT || 4747, FIND = +process.env.DECK_FIND || 4748;
 const QUIET = process.argv.includes('--background');
 fs.mkdirSync(DATA, { recursive: true });
@@ -104,7 +108,7 @@ const edits = {
 };
 const find = (id) => { const p = cfg.pages.find((x) => x.id === id); if (!p) throw new Error('That page is gone'); return p; };
 
-const START = path.join(ROOT, '..', 'Control Deck.cmd');
+const START = ['Control Deck.exe', 'Control Deck.cmd'].map((f) => path.join(ROOT, '..', f)).find((f) => fs.existsSync(f)) || path.join(ROOT, '..', 'Control Deck.exe');
 let appList = null;
 const api = {
   async press({ steps, id }) { return id ? press(id) : run(clean({ steps }).steps); },
@@ -119,11 +123,11 @@ const api = {
   async say({ text: t }) { await twitch.say(t); },
   async apps() { return { apps: appList || (appList = await pc.apps()) }; },
   async browse() { return { path: await pc.ask({ do: 'browse' }, 600000) }; },
-  async setup(b, dev) { return { pin, urls: addresses(), pc: os.hostname(), win: WIN, here: dev.id, devices: secret.devices.map(({ id, name, added }) => ({ id, name, added })), obs: { host: secret.obs.host || '', port: secret.obs.port || '', password: !!secret.obs.password }, clientId: secret.twitch.clientId || '', login: await pc.ask({ do: 'login?' }).catch(() => false) }; },
+  async setup(b, dev) { return { version: VERSION, data: DATA, easy: !!OURS, pin, urls: addresses(), pc: os.hostname(), win: WIN, here: dev.id, devices: secret.devices.map(({ id, name, added }) => ({ id, name, added })), obs: { host: secret.obs.host || '', port: secret.obs.port || '', password: !!secret.obs.password }, clientId: secret.twitch.clientId || '', login: await pc.ask({ do: 'login?' }).catch(() => false) }; },
   async forget({ id }) { secret.devices = secret.devices.filter((d) => d.id !== id); saveSecret(); for (const s of screens) if (s.dev === id) s.res.end(); send({ t: 'devices' }); },
   async program({ name }) { return { key: addDevice(name || 'Another program', 'program') }; },
   async obs({ host, port, password }) { secret.obs = { host: text(host, 200).trim(), port: +port || '', password: password === undefined ? secret.obs.password : text(password, 200) }; saveSecret(); obs.restart(); },
-  async twitch({ clientId }) { await twitch.signin(clientId || secret.twitch.clientId); },
+  async twitch({ clientId }) { await twitch.signin(clientId || OURS || secret.twitch.clientId); },
   async twitchout() { twitch.signout(); },
   async computer({ what, on }) {
     if (what === 'login') await pc.ask({ do: 'login', on: !!on, text: START, folder: path.dirname(START) });
