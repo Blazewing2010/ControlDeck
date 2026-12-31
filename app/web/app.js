@@ -274,8 +274,10 @@ function columns() { const n = +keep.get('cols', 0), w = innerWidth; document.do
 addEventListener('resize', () => { columns(); if (st && !setupOpen) drawTop(); }); columns();
 function draw() { if (!deck || !st || setupOpen) return; $('app').hidden = false; $('pair').hidden = true; drawTop(); drawTabs(); drawGrid(); drawSide(); drawBuilder(); }
 let shownSetup = '', retry = null;
+// The first time, a deck with nothing connected opens on Setup, where the steps are
+function welcome() { if (!keep.get('welcomed', '')) setTimeout(() => { if (keep.get('welcomed', '')) return; keep.set('welcomed', '1'); if (st && !editing && !st.obs.connected && !st.twitch.connected && !st.twitch.clientId) openSetup(); }, 4000); }
 function on(m) {
-  if (m.t === 'hello') { deck = m.deck; st = { obs: m.obs, twitch: m.twitch }; requests = m.requests; $('lost').hidden = true; $('lines').replaceChildren(); m.chat.forEach(addLine); draw(); if (setupOpen) openSetup(); }
+  if (m.t === 'hello') { deck = m.deck; st = { obs: m.obs, twitch: m.twitch }; requests = m.requests; $('lost').hidden = true; $('lines').replaceChildren(); m.chat.forEach(addLine); draw(); if (setupOpen) openSetup(); else welcome(); }
   else if (!st) return;
   else if (m.t === 'state') {
     const lists = JSON.stringify([st.obs.scenes, st.obs.audio.length, st.obs.connected]); st = { obs: m.obs, twitch: m.twitch };
