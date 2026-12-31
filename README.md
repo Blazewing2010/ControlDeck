@@ -9,7 +9,7 @@ A stream deck of your own for OBS, Twitch and Windows. It runs on the streaming 
 
 ## Install
 
-1. Download the zip and extract all of it somewhere permanent, such as Documents.
+1. Download the zip from [itch.io](https://mxblazewing.itch.io/control-deck) and extract all of it somewhere permanent, such as Documents.
 2. Double-click **Control Deck**. It includes Node.js, so there is nothing else to download.
 3. Press the gear to connect OBS and Twitch and to pair other screens.
 
