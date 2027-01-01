@@ -162,10 +162,13 @@ function toNewest() { $('lines').scrollTop = $('lines').scrollHeight; $('newest'
 $('newest').addEventListener('click', toNewest);
 $('lines').addEventListener('scroll', () => { const b = $('lines'); if (b.scrollHeight - b.scrollTop - b.clientHeight < 40) $('newest').hidden = true; });
 // Chat text size on the chat screen, remembered by each device
-function chatSize(by) { const n = Math.max(16, Math.min(44, (+keep.get('chatsize', 0) || (innerWidth <= 820 ? 18 : 24)) + by)); if (by) keep.set('chatsize', n); document.documentElement.style.setProperty('--chat', n + 'px'); $('smaller').disabled = n <= 16; $('larger').disabled = n >= 44; toNewest(); }
+function chatSize(by) { const n = Math.max(16, Math.min(44, (+keep.get('chatsize', 0) || (Math.min(innerWidth, innerHeight) <= 600 ? 18 : 24)) + by)); if (by) keep.set('chatsize', n); document.documentElement.style.setProperty('--chat', n + 'px'); $('smaller').disabled = n <= 16; $('larger').disabled = n >= 44; toNewest(); }
 $('smaller').addEventListener('click', () => chatSize(-2)); $('larger').addEventListener('click', () => chatSize(2)); chatSize(0);
 // Lifts dark chat colours so names stay readable on the dark panel
 function readable(c) { if (!/^#[0-9a-f]{6}$/i.test(c)) return '#e3bd74'; let v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); const lum = v[0] * .3 + v[1] * .59 + v[2] * .11; if (lum < 140) { const k = (140 - lum) / (255 - lum); v = v.map((x) => Math.round(x + (255 - x) * k)); } return `rgb(${v})`; }
+// With an on-screen keyboard open there is little room, so the chat screen shows only chat while you type
+$('sayText').addEventListener('focus', () => { $('app').classList.add('typing'); if ($('newest').hidden) toNewest(); }); $('sayText').addEventListener('blur', () => { $('app').classList.remove('typing'); if ($('newest').hidden) toNewest(); });
+$('say').querySelector('button').addEventListener('mousedown', (e) => e.preventDefault()); // keeps the keyboard open and the button still
 $('say').addEventListener('submit', tried(async (e) => { e.preventDefault(); const t = $('sayText').value.trim(); if (!t) return; await ask('say', { text: t }); $('sayText').value = ''; }));
 
 // ---------- Programming ----------

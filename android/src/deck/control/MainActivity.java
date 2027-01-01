@@ -6,6 +6,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
@@ -13,6 +14,7 @@ import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.WebResourceError;
@@ -48,7 +50,7 @@ public class MainActivity extends Activity {
     super.onCreate(b);
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     saved = getSharedPreferences("deck", MODE_PRIVATE);
-    FrameLayout root = new FrameLayout(this);
+    final FrameLayout root = new FrameLayout(this);
     web = new WebView(this);
     web.setBackgroundColor(Color.rgb(26, 19, 16));
     WebSettings s = web.getSettings();
@@ -78,6 +80,18 @@ public class MainActivity extends Activity {
     root.addView(web, new FrameLayout.LayoutParams(-1, -1));
     root.addView(makeFinder(), new FrameLayout.LayoutParams(-1, -1));
     setContentView(root);
+    // Some devices do not shrink a full screen window for the keyboard, which would hide the chat box
+    root.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+      @Override public void onGlobalLayout() {
+        Rect seen = new Rect();
+        root.getWindowVisibleDisplayFrame(seen);
+        int[] at = new int[2];
+        root.getLocationOnScreen(at);
+        int hidden = at[1] + root.getHeight() - seen.bottom;
+        int pad = hidden > dp(120) ? hidden : 0;
+        if (root.getPaddingBottom() != pad) root.setPadding(0, 0, 0, pad);
+      }
+    });
     String url = saved.getString("url", "");
     if (url.isEmpty()) find("Looking for your computer. Start the deck there first."); else open(url);
   }

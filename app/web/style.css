@@ -96,4 +96,13 @@ label.tick{display:flex;gap:10px;align-items:center;min-height:44px}
  .bigchat #chat{order:2;min-height:0;padding:10px}.bigchat #lines{max-height:none}
  .bigchat main{order:3;display:flex;overflow-x:auto;max-height:none}.bigchat .key{flex:0 0 150px;height:58px}.bigchat .key .name{font-size:16px}
 }
+@media(max-height:500px) and (min-width:560px){
+ .chatting header{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:4px}.chatting header h1{font-size:24px}.chatting header button,.chatting nav button{min-height:40px}.chatting nav{padding:6px 0}
+ #app.chatting{height:100%;min-height:0}
+ #body.bigchat{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) clamp(220px,30vw,300px);gap:8px 12px;padding-bottom:8px}
+ .bigchat #rail{display:flex;height:auto;order:0}.bigchat #rail>*{flex:none}.bigchat #monitor{width:100%;position:static}.bigchat #switches,.bigchat #faders{overflow:visible;max-height:none}
+ .bigchat #chat{padding:8px 10px}.bigchat #chatTop{display:none}
+ .bigchat main{display:flex;overflow-x:auto}.bigchat .key{height:46px;flex:1 0 130px}.bigchat .key .name{font-size:16px;-webkit-line-clamp:1}
+}
+@media(max-height:620px){.chatting.typing nav,.chatting.typing #rail,.chatting.typing main,.chatting.typing #chatTop{display:none}.chatting.typing #body.bigchat{display:flex;flex-direction:column;padding-top:8px}.chatting.typing #chat{flex:1}}
 @media(prefers-reduced-motion:reduce){.key:active{transform:none}}
