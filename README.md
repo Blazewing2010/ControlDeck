@@ -77,4 +77,4 @@ Twitch buttons on a live stream, and the Android app on a real device.
 
 ## Credits
 
-Alegreya and Saira fonts (SIL Open Font License, in `app/licenses`). QR codes by Kazuhiko Arase's qrcode-generator (MIT).
+Fonts under the SIL Open Font License or the Apache License 2.0; each one is listed in [app/licenses](app/licenses/README.txt). QR codes by Kazuhiko Arase's qrcode-generator (MIT).
