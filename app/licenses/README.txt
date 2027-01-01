@@ -20,5 +20,14 @@ Press Start 2P typeface, SIL Open Font License 1.1: press-start-2p-OFL.txt
 Righteous typeface, SIL Open Font License 1.1: righteous-OFL.txt
 Rye typeface, SIL Open Font License 1.1: rye-OFL.txt
 Tilt Neon typeface, SIL Open Font License 1.1: tilt-neon-OFL.txt
+Atkinson Hyperlegible typeface, SIL Open Font License 1.1: atkinson-hyperlegible-OFL.txt
+Josefin Sans typeface, SIL Open Font License 1.1: josefin-sans-OFL.txt
+Limelight typeface, SIL Open Font License 1.1: limelight-OFL.txt
+Marcellus typeface, SIL Open Font License 1.1: marcellus-OFL.txt
+MedievalSharp typeface, SIL Open Font License 1.1: medievalsharp-OFL.txt
+Patrick Hand typeface, SIL Open Font License 1.1: patrick-hand-OFL.txt
+Trade Winds typeface, SIL Open Font License 1.1: trade-winds-OFL.txt
+Permanent Marker typeface, Apache License 2.0: permanent-marker-license.txt
+Smokum typeface, Apache License 2.0: smokum-license.txt
 Special Elite typeface, Apache License 2.0: special-elite-license.txt
 QR Code Generator for JavaScript by Kazuhiko Arase, MIT: qrcode-MIT.txt

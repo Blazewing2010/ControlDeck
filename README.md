@@ -6,7 +6,7 @@ A stream deck of your own for OBS, Twitch and Windows. It runs on the streaming 
 - **Twitch:** clips, highlight markers, chat, title and game, shout-outs, ads, shield mode, or any Twitch command.
 - **PC:** open apps and websites, press keys, type text, media and volume, switch windows, run commands.
 - **Chat screen:** chat fills most of the window, with the picture, scenes, sources and sound beside it. Choose which scenes and sources show there.
-- **Fourteen looks:** Academic, Gothic, Cyberpunk, Vampiric, Fae, Horror, Wasteland, Sci-fi, Boardwalk, Witchy, Deep sea, Steampunk, Pixel arcade and Cozy autumn. Each screen picks its own.
+- **Twenty-three looks:** Academic, Gothic, Cyberpunk, Vampiric, Fae, Horror, Wasteland, Sci-fi, Boardwalk, Witchy, Deep sea, Steampunk, Pixel arcade, Cozy autumn, Celestial, Haunted carnival, Cozy cottage, Frost, VHS, Noir, Pirate, Dragon’s hoard and High contrast. Each screen picks its own.
 - **Make your own look:** choose the colors, font, button shape and background picture, and the deck keeps the text readable.
 - **Your own buttons:** build them on screen in a few taps, chain several steps, or write your own code. Buttons light up when the thing they control is on.
 

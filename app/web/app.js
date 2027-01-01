@@ -61,7 +61,7 @@ function drawTop() {
   if (st.obs.profile) bits.push(el('span', {}, 'Profile: ' + st.obs.profile));
   $('status').replaceChildren(...bits);
   $('edit').textContent = editing ? 'Done' : innerWidth < 500 ? 'Program' : 'Program buttons'; $('edit').className = editing ? 'gold' : 'quiet';
-  $('undo').hidden = !editing; $('app').classList.toggle('editing', editing);
+  $('undo').hidden = !editing; $('app').classList.toggle('editing', editing); $('app').classList.toggle('live', live);
 }
 function tick() {
   if (!st) return;

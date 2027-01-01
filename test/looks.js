@@ -1,10 +1,10 @@
-// Every look: measures text contrast in the real page, checks that nothing overflows, and takes pictures. Usage: node looks.js <screenshot folder> [look,look]. SHARD=1, 2 and so on lets several run at once.
+// Every look: measures text contrast in the real page, checks that nothing overflows, and takes pictures. Usage: node looks.js <screenshot folder> [look,look]. SHARD=1, 2 and so on lets several run at once. OFFAIR=1 shows the deck when not streaming.
 const { chromium } = require('playwright-core'), fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process'), assert = require('assert'); const fakes = require('./fakes.js'); const { T } = require('../app/web/themes.js');
 const out = process.argv[2], only = process.argv[3], dir = fs.mkdtempSync(path.join(os.tmpdir(), 'decklook-')), O = +process.env.SHARD * 20 || 0, P = 24757 + O, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const lum = (h) => { const c = h.match(/\w\w/g).slice(0, 3).map((x) => parseInt(x, 16) / 255).map((v) => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
 (async () => {
-  const obs = fakes.obs(24465 + O, 'pw'), tw = fakes.twitch(24759 + O); tw.ok = 1; obs.stream = true; const poor = [];
+  const obs = fakes.obs(24465 + O, 'pw'), tw = fakes.twitch(24759 + O); tw.ok = 1; obs.stream = tw.live = !process.env.OFFAIR; const poor = [];
   fs.writeFileSync(path.join(dir, 'secrets.json'), JSON.stringify({ obs: { host: '127.0.0.1', port: 24465 + O, password: 'pw' }, twitch: { clientId: 'abcdefghijklmnop', access: 'a1', refresh: 'r1' } }));
   const p = spawn(process.execPath, [path.join(__dirname, '../app/server/main.js'), '--background'], { env: { ...process.env, DECK_DATA: dir, DECK_PORT: P, DECK_FIND: 24758 + O, DECK_TWITCH_ID: `http://127.0.0.1:${24759 + O}/oauth2`, DECK_TWITCH_API: `http://127.0.0.1:${24759 + O}/helix`, DECK_TWITCH_EVENTS: `ws://127.0.0.1:${24759 + O}` }, stdio: 'ignore' }); await sleep(900);
   const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] }), errors = [];
