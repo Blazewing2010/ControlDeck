@@ -59,3 +59,7 @@ test('the turning year changes on the first day of each season', () => {
   for (const [m, d, name] of [[1, 1, 'winter'], [3, 19, 'winter'], [3, 20, 'spring'], [6, 20, 'spring'], [6, 21, 'summer'], [9, 21, 'summer'], [9, 22, 'fall'], [12, 20, 'fall'], [12, 21, 'winter'], [12, 31, 'winter']]) assert.equal(on(m, d), name, `${m}/${d}`);
   assert.equal(on(1, 1, 'Australia/Sydney'), 'summer'); assert.equal(on(7, 1, 'America/Sao_Paulo'), 'winter'); assert.equal(on(1, 1, ''), 'winter');
 });
+
+test('every look is in one group of the picker', () => {
+  const { T, GROUPS } = require('../app/web/themes.js'), all = Object.values(GROUPS).flat(); assert.deepEqual([...all].sort(), [...Object.keys(T), 'year'].sort());
+});

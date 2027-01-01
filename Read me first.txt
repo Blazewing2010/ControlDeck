@@ -1,4 +1,4 @@
-CONTROL DECK 1.7.0
+CONTROL DECK 1.8.0
 
 A stream deck for OBS, Twitch and Windows that runs on any screen in the house.
 Needs 64-bit Windows 10 or 11.
@@ -33,7 +33,7 @@ A- and A+ change the text size on that device. Any page can look like this: pres
 Give most of this page to chat. Press Choose beside Scenes or Sources to pick which ones show there.
 
 LOOKS
-Press the gear, then pick one of twenty-seven under Look. Each screen keeps its own.
+Press the gear, then pick one of thirty-five under Look. Each screen keeps its own.
 Make your own sits at the end of the list: choose the colors, font, button shape and background picture.
 Every screen can then wear it. The deck keeps the words readable, whatever colors you pick.
 

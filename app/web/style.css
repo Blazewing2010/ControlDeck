@@ -112,3 +112,4 @@ label.tick{display:flex;gap:10px;align-items:center;min-height:44px}
 }
 @media(max-height:620px){.chatting.typing nav,.chatting.typing #rail,.chatting.typing main,.chatting.typing #chatTop{display:none}.chatting.typing #body.bigchat{display:flex;flex-direction:column;padding-top:8px}.chatting.typing #chat{flex:1}}
 @media(prefers-reduced-motion:reduce){.key:active{transform:none}.burst{display:none}}
+#looks h3{grid-column:1/-1;margin:10px 0 0;font:600 16px/1.2 var(--sans);color:var(--dim)}#looks h3:first-child{margin-top:0}

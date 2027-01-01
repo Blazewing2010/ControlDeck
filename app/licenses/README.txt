@@ -31,6 +31,14 @@ Berkshire Swash typeface, SIL Open Font License 1.1: berkshire-swash-OFL.txt
 Courgette typeface, SIL Open Font License 1.1: courgette-OFL.txt
 Lilita One typeface, SIL Open Font License 1.1: lilita-one-OFL.txt
 Merienda typeface, SIL Open Font License 1.1: merienda-OFL.txt
+Almendra typeface, SIL Open Font License 1.1: almendra-OFL.txt
+Federo typeface, SIL Open Font License 1.1: federo-OFL.txt
+Audiowide typeface, SIL Open Font License 1.1: audiowide-OFL.txt
+Metamorphous typeface, SIL Open Font License 1.1: metamorphous-OFL.txt
+Zen Antique typeface, SIL Open Font License 1.1: zen-antique-OFL.txt
+IM Fell English SC typeface, SIL Open Font License 1.1: im-fell-english-sc-OFL.txt
+Creepster typeface, SIL Open Font License 1.1: creepster-OFL.txt
+Mountains of Christmas typeface, Apache License 2.0: mountains-of-christmas-license.txt
 Permanent Marker typeface, Apache License 2.0: permanent-marker-license.txt
 Smokum typeface, Apache License 2.0: smokum-license.txt
 Special Elite typeface, Apache License 2.0: special-elite-license.txt
