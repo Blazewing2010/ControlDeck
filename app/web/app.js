@@ -15,8 +15,6 @@ const el = (tag, props, ...kids) => {
   return e;
 };
 const btn = (label, click, props) => el('button', { type: 'button', on: { click }, ...props }, label);
-const LAMP = { Red: '#d8593f', Amber: '#dfae55', Green: '#86ad80', Blue: '#86a6be', Violet: '#b193b2', White: '#e8dabb' };
-const CLOTH = { Red: ['#43211f', '#331a18'], Amber: ['#44341c', '#342817'], Green: ['#26372e', '#1d2b24'], Blue: ['#26323e', '#1d2731'], Violet: ['#3a2934', '#2d2029'], White: ['#3d3026', '#2f251d'] };
 const ICONS = {
   scene: 'M3 5h18v12H3zM8 21h8M12 17v4', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', stack: 'M12 3 2 8l10 5 10-5zM2 13l10 5 10-5',
   mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3', wand: 'M4 20 15 9M17 3v4M15 5h4M20 11v3M18.5 12.5h3M9 4v2M8 5h2',
@@ -86,11 +84,11 @@ function layout() {
 function drawGrid() {
   layout();
   const p = pageNow(), keys = p.buttons.map((b) => {
-    const x = draft && draft.id === b.id ? draft : b, s = x.steps[0], d = A[s.a], on = lit(s, st), color = LAMP[x.color] ? x.color : 'White';
+    const x = draft && draft.id === b.id ? draft : b, s = x.steps[0], d = A[s.a], on = lit(s, st), look = Looks.now, color = look.LAMP[x.color] ? x.color : 'White';
     const name = armed === b.id ? 'Tap again to end' : x.label || nameOf(s, st);
     const tag = x.steps.length > 1 ? x.steps.length + ' steps' : !on ? '' : s.a === 'scene' && !st.obs.streaming ? 'Showing' : d.tag || 'On';
-    return el('button', { type: 'button', className: 'key' + (on ? ' lit' : '') + (draft && draft.id === b.id ? ' sel' : '') + (busy.has(b.id) ? ' busy' : ''), 'aria-pressed': String(on), css: { '--lamp': LAMP[color], '--c1': CLOTH[color][0], '--c2': CLOTH[color][1] }, on: { click: () => (editing ? pick(b) : press(b)) } },
-      el('span', { className: 'top' }, icon(x.icon || d.icon), tag), el('span', { className: 'name', lang: 'en' }, name));
+    return el('button', { type: 'button', className: 'key' + (on ? ' lit' : '') + (draft && draft.id === b.id ? ' sel' : '') + (busy.has(b.id) ? ' busy' : ''), 'aria-pressed': String(on), 'data-color': color, css: { '--lamp': look.LAMP[color], '--litink': look.LITINK[color], '--c1': look.CLOTH[color][0], '--c2': look.CLOTH[color][1] }, on: { click: (e) => (editing ? pick(b) : press(b, e.currentTarget)) } },
+      el('span', { className: 'top' }, icon(x.icon || d.icon), tag ? el('span', { className: 'tag' }, tag) : null), el('span', { className: 'name', lang: 'en' }, name));
   });
   const blank = (label) => el('button', { type: 'button', className: 'key blank', on: { click: () => { editing = true; draft = { id: '', label: '', color: A.scene.color, steps: [fresh('scene')], isNew: true }; step = 0; draw(); } } }, el('span', { className: 'top' }, icon('plus')), el('span', { className: 'name' }, label));
   if (editing) {
@@ -104,12 +102,19 @@ function drawGrid() {
 }
 const ends = (b) => st.obs.streaming && b.steps.some((s) => s.a === 'stream' && s.mode !== 'Go live');
 let armTimer;
-async function press(b) {
+// A puff of something over the pressed button, where the look has one. It sits above the grid, which is redrawn while it plays.
+function sparkle(key) {
+  const c = Looks.now.spark; if (!c || !key || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = key.getBoundingClientRect(), far = Math.min(r.width, r.height * 1.6) * .62;
+  const b = el('div', { className: 'burst', 'aria-hidden': 'true', css: { left: r.left + r.width / 2 + 'px', top: r.top + r.height / 2 + 'px' } }, Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, d = i % 2 ? far * .68 : far; return el('i', { css: { '--x': Math.cos(a) * d + 'px', '--y': Math.sin(a) * d + 'px', background: c[i % 3] } }); }));
+  document.body.append(b); setTimeout(() => b.remove(), 750);
+}
+async function press(b, key) {
   if (navigator.vibrate) navigator.vibrate(12);
   if (ends(b) && armed !== b.id) { armed = b.id; clearTimeout(armTimer); armTimer = setTimeout(() => { armed = ''; drawGrid(); }, 3000); drawGrid(); return; }
   armed = '';
   if (busy.has(b.id)) return;
-  busy.add(b.id); drawGrid();
+  sparkle(key); busy.add(b.id); drawGrid();
   try { const r = await ask('press', { id: b.id }); if (r.text) toast(r.text, false, r.link); } catch (e) { toast(e.message, true); }
   busy.delete(b.id); drawGrid();
 }
@@ -164,7 +169,7 @@ function drawSide() {
 function addLine(l) {
   const box = $('lines'), low = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
   if (box.firstChild && box.firstChild.className === 'none') box.replaceChildren();
-  box.append(el('p', {}, el('b', { css: { color: readable(l.color) } }, l.who), ' ' + l.text));
+  box.append(el('p', {}, el('b', { 'data-c': l.color, css: { color: readable(l.color) } }, l.who), ' ' + l.text));
   while (box.children.length > 200) box.firstChild.remove();
   if (low) toNewest(); else $('newest').hidden = false;
 }
@@ -174,8 +179,8 @@ $('lines').addEventListener('scroll', () => { const b = $('lines'); if (b.scroll
 // Chat text size on the chat screen, remembered by each device
 function chatSize(by) { const n = Math.max(16, Math.min(44, (+keep.get('chatsize', 0) || (Math.min(innerWidth, innerHeight) <= 600 ? 18 : 24)) + by)); if (by) keep.set('chatsize', n); document.documentElement.style.setProperty('--chat', n + 'px'); $('smaller').disabled = n <= 16; $('larger').disabled = n >= 44; toNewest(); }
 $('smaller').addEventListener('click', () => chatSize(-2)); $('larger').addEventListener('click', () => chatSize(2)); chatSize(0);
-// Lifts dark chat colours so names stay readable on the dark panel
-function readable(c) { if (!/^#[0-9a-f]{6}$/i.test(c)) return '#e3bd74'; let v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); const lum = v[0] * .3 + v[1] * .59 + v[2] * .11; if (lum < 140) { const k = (140 - lum) / (255 - lum); v = v.map((x) => Math.round(x + (255 - x) * k)); } return `rgb(${v})`; }
+// Lifts dark chat colours so names stay readable on a dark panel, and darkens pale ones on a light panel
+function readable(c) { if (!/^#[0-9a-f]{6}$/i.test(c)) return 'var(--link)'; let v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); const lum = v[0] * .3 + v[1] * .59 + v[2] * .11; if (Looks.now.light) { if (lum > 85) v = v.map((x) => Math.round(x * 85 / lum)); } else if (lum < 140) { const k = (140 - lum) / (255 - lum); v = v.map((x) => Math.round(x + (255 - x) * k)); } return `rgb(${v})`; }
 // With an on-screen keyboard open there is little room, so the chat screen shows only chat while you type
 $('sayText').addEventListener('focus', () => { $('app').classList.add('typing'); if ($('newest').hidden) toNewest(); }); $('sayText').addEventListener('blur', () => { $('app').classList.remove('typing'); if ($('newest').hidden) toNewest(); });
 $('say').querySelector('button').addEventListener('mousedown', (e) => e.preventDefault()); // keeps the keyboard open and the button still
@@ -252,7 +257,7 @@ function drawBuilder() {
     el('div', { className: 'apps', role: 'group', 'aria-label': 'What it controls' }, ['OBS', 'Twitch', 'PC', 'Custom'].map((n) => btn(n, () => swap(Object.keys(A).find((k) => A[k].app === n)), { 'aria-pressed': String(n === app) }))),
     el('div', { className: 'chips tall acts', role: 'group', 'aria-label': 'Action' }, Object.keys(A).filter((k) => A[k].app === app).map((k) => btn(A[k].name, () => { if (k !== s.a) swap(k); }, { 'aria-pressed': String(k === s.a) }))),
     ...A[s.a].fields.map((f) => field(f, s)),
-    el('div', { className: 'swatches', role: 'group', 'aria-label': 'Color' }, Object.keys(LAMP).map((c) => btn('', () => { draft.color = c; drawBuilder(); drawGrid(); }, { 'aria-label': c, 'aria-pressed': String(c === draft.color), css: { background: LAMP[c] } }))),
+    el('div', { className: 'swatches', role: 'group', 'aria-label': 'Color' }, Object.keys(Looks.now.LAMP).map((c) => btn('', () => { draft.color = c; drawBuilder(); drawGrid(); }, { 'aria-label': c, 'aria-pressed': String(c === draft.color), css: { background: Looks.now.LAMP[c] } }))),
     draft.isNew ? '' : el('div', { className: 'row' },
       btn('◀', tried(() => ask('edit', { op: 'move', page: p.id, id: draft.id, by: -1 })), { 'aria-label': 'Move button back' }), btn('▶', tried(() => ask('edit', { op: 'move', page: p.id, id: draft.id, by: 1 })), { 'aria-label': 'Move button forward' }),
       btn('Copy', tried(async () => { const { id, isNew, ...button } = draft; await ask('edit', { op: 'put', page: p.id, button, at: p.buttons.findIndex((x) => x.id === id) + 1 }); toast('Copied'); })),
@@ -276,6 +281,9 @@ function drawSetup() {
     el('p', {}, 'Twitch asks every program to have its own ID. You make yours once:'),
             el('ol', {}, el('li', {}, 'Go to ', ext('https://dev.twitch.tv/console/apps', 'your Twitch developer apps'), ' and press Register Your Application. Twitch needs two-factor sign-in turned on.'), el('li', {}, 'Name it anything, such as your channel name plus Deck.'), el('li', {}, 'For OAuth Redirect URLs, enter ', el('code', {}, 'http://localhost'), '.'), el('li', {}, 'For Category, choose Broadcaster Suite. For Client Type, choose Public.'), el('li', {}, 'Create it, open Manage, and copy the Client ID here.')),
             (() => { const c = el('input', { id: 'cid', placeholder: 'Client ID', value: info.clientId, autocomplete: 'off' }); return el('div', { className: 'row' }, el('div', { className: 'grow' }, c), btn('Connect Twitch', tried(() => ask('twitch', { clientId: c.value })), { className: 'gold' })); })()];
+  const wear = (id) => { Looks.set(id); keep.set('theme', id); for (const b of document.querySelectorAll('#lines b')) b.style.color = readable(b.dataset.c); drawSetup(); };
+  const looks = el('section', {}, el('h2', {}, 'Look'), el('p', {}, 'Each screen can wear its own. This changes only the screen you are on.'),
+    el('div', { id: 'looks', role: 'group', 'aria-label': 'Look' }, Object.entries(Looks.T).map(([id, t]) => el('button', { type: 'button', className: 'look', 'data-theme': id, 'aria-pressed': String(id === Looks.id), on: { click: () => wear(id) } }, el('b', {}, t.name), el('small', {}, t.say), el('span', { className: 'dots' }, t.lamp.slice(0, 5).map((c) => el('i', { css: { background: c } })))))));
   const parts = [
     el('section', {}, el('h2', {}, 'OBS'),
       el('p', { className: o.connected ? 'good' : 'bad' }, o.connected ? `Connected. Collection: ${o.coll}. Profile: ${o.profile}.` : o.problem + '.'),
@@ -305,7 +313,7 @@ function drawSetup() {
       btn('Make a key', tried(async (e) => { const r = await ask('program', { name: 'Another program' }); e.target.replaceWith(el('div', { className: 'f' }, el('b', {}, 'Copy this now. It is shown once.'), el('code', {}, r.key))); }))),
     el('section', {}, el('h2', {}, 'About'), el('p', {}, 'Control Deck ' + info.version + '. Your buttons and sign-ins are kept here:'), el('code', {}, info.data))
   ];
-  box.replaceChildren(el('div', { className: 'wrap' }, el('div', { className: 'row' }, el('h1', { className: 'grow' }, 'Setup'), btn('Back to the deck', () => { setupOpen = false; box.hidden = true; $('app').hidden = false; draw(); }, { className: 'gold' })), el('div', { className: 'cols' }, ...parts.filter(Boolean))));
+  box.replaceChildren(el('div', { className: 'wrap' }, el('div', { className: 'row' }, el('h1', { className: 'grow' }, 'Setup'), btn('Back to the deck', () => { setupOpen = false; box.hidden = true; $('app').hidden = false; draw(); }, { className: 'gold' })), looks, el('div', { className: 'cols' }, ...parts.filter(Boolean))));
   box.hidden = false; $('app').hidden = true; box.scrollTop = at;
 }
 $('gear').append(icon('gear')); $('gear').addEventListener('click', openSetup);

@@ -3,4 +3,14 @@ Control Deck includes work by others:
 Node.js, app/node.exe: node-LICENSE.txt
 Alegreya typeface, SIL Open Font License 1.1: alegreya-OFL.txt
 Saira typeface, SIL Open Font License 1.1: saira-OFL.txt
+Chakra Petch typeface, SIL Open Font License 1.1: chakra-petch-OFL.txt
+Cinzel typeface, SIL Open Font License 1.1: cinzel-OFL.txt
+Exo 2 typeface, SIL Open Font License 1.1: exo-2-OFL.txt
+Michroma typeface, SIL Open Font License 1.1: michroma-OFL.txt
+Milonga typeface, SIL Open Font License 1.1: milonga-OFL.txt
+Nosifer typeface, SIL Open Font License 1.1: nosifer-OFL.txt
+Pirata One typeface, SIL Open Font License 1.1: pirata-one-OFL.txt
+Quicksand typeface, SIL Open Font License 1.1: quicksand-OFL.txt
+VT323 typeface, SIL Open Font License 1.1: vt323-OFL.txt
+Special Elite typeface, Apache License 2.0: special-elite-license.txt
 QR Code Generator for JavaScript by Kazuhiko Arase, MIT: qrcode-MIT.txt

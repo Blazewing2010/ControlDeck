@@ -1,0 +1,108 @@
+/* Looks. Each starts with its values, then the shapes and pictures that make it its own. The Academic look is style.css itself. */
+@font-face{font-family:"Pirata One";src:url(fonts/PirataOne.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-weight:600;src:url(fonts/ChakraPetch.woff2) format("woff2")}
+@font-face{font-family:Cinzel;font-weight:700;src:url(fonts/Cinzel.woff2) format("woff2")}
+@font-face{font-family:Milonga;src:url(fonts/Milonga.woff2) format("woff2")}
+@font-face{font-family:Quicksand;font-weight:600 700;src:url(fonts/Quicksand.woff2) format("woff2")}
+@font-face{font-family:"Special Elite";src:url(fonts/SpecialElite.woff2) format("woff2")}
+@font-face{font-family:Nosifer;src:url(fonts/Nosifer.woff2) format("woff2")}
+@font-face{font-family:VT323;src:url(fonts/VT323.woff2) format("woff2")}
+@font-face{font-family:"Exo 2";font-weight:600;src:url(fonts/Exo2.woff2) format("woff2")}
+@font-face{font-family:Michroma;src:url(fonts/Michroma.woff2) format("woff2")}
+[data-theme=gothic]{color-scheme:dark;--bg:#15151b;--panel:#1f1f29;--raise:#343442;--ink:#efece7;--dim:#b9b6c4;--line:#4c4c5e;--edge:#8a88a0;--well:#0c0c11;--on:#b79cf0;--onink:#120f18;--red:#b5233f;--redink:#fff;--dark:#120f18;--pick:#dcd8e6;--pickink:#15151b;--focus:#fff;--good:#7fd0ab;--bad:#ff9aa8;--link:#c9b4f7;--icon:#cfc8de;--keyedge:#07070a;--keylight:#ffffff22;--head:linear-gradient(#2a2a37,#1b1b24);--headline:#6e6c84;--frame:linear-gradient(#77758c,#3c3b4b);--m1:#7aa8f5;--toast:#efece7;--toastink:#15151b;--sans:Saira,"Segoe UI",sans-serif;--serif:"Pirata One",Georgia,serif;--hw:400;--r:10px;--rb:3px;--scene:url(art/gothic.svg);--spark:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+[data-theme=cyberpunk]{color-scheme:dark;--bg:#0a0a12;--panel:#12121f;--raise:#26263f;--ink:#f3f6ff;--dim:#aeb5d6;--line:#4a3a86;--edge:#8f7df0;--well:#05050b;--on:#fcee21;--onink:#08080f;--red:#ff5c8f;--redink:#08080f;--dark:#08080f;--pick:#00e5ff;--pickink:#05141a;--focus:#fff;--good:#2bf5a0;--bad:#ff8db0;--link:#00e5ff;--icon:#00e5ff;--keyedge:transparent;--keylight:#0000;--head:linear-gradient(90deg,#1b0f2c,#0d0d18 60%);--headline:#ff4d94;--frame:linear-gradient(100deg,#ff4d94,#8f5cff 50%,#00e5ff);--m1:#00e5ff;--toast:#fcee21;--toastink:#08080f;--sans:"Chakra Petch","Segoe UI",sans-serif;--serif:"Chakra Petch","Segoe UI",sans-serif;--hw:600;--r:2px;--rb:2px;--scene:url(art/cyberpunk.svg);--spark:polygon(0 30%,100% 30%,100% 55%,40% 55%,40% 75%,0 75%);--turn:0deg}
+[data-theme=vampiric]{color-scheme:dark;--bg:#16060a;--panel:#260c14;--raise:#4a1725;--ink:#f8e9e4;--dim:#d6b0ae;--line:#702337;--edge:#b05f6a;--well:#0d0306;--on:#dcb56c;--onink:#1a0509;--red:#c4142c;--redink:#fff;--dark:#1a0509;--pick:#c4142c;--pickink:#fff;--focus:#ffe6c4;--good:#8fceac;--bad:#ff9c9c;--link:#eec88a;--icon:#dcb56c;--keyedge:#a67c3a;--keylight:#ffd9a033;--head:linear-gradient(#4a0f1c,#7d1023);--headline:#a67c3a;--frame:linear-gradient(#c79b52,#6d4a1d);--m1:#dcb56c;--toast:#f8e9e4;--toastink:#1a0509;--sans:Saira,"Segoe UI",sans-serif;--serif:Cinzel,Georgia,serif;--hw:700;--r:4px;--rb:4px;--scene:url(art/vampiric.svg);--spark:polygon(50% 40%,62% 22%,66% 36%,100% 20%,84% 72%,66% 58%,50% 84%,34% 58%,16% 72%,0 20%,34% 36%,38% 22%);--turn:20deg}
+[data-theme=fae]{color-scheme:light;--bg:#f7a6c8;--panel:#ffe4ef;--raise:#ffc9df;--ink:#4a0b31;--dim:#74204f;--line:#d9679f;--edge:#b8457f;--well:#fff6fa;--on:#ffcf4d;--onink:#4a0b31;--red:#cf0a63;--redink:#fff;--dark:#4a0b31;--pick:#c2005a;--pickink:#fff;--focus:#8a0747;--good:#1c6140;--bad:#8f0036;--link:#8a0747;--icon:#8a0747;--keyedge:#fff9;--keylight:#0000;--head:#ffc4dc;--headline:transparent;--frame:url(art/glitter.png) 0 0/170px,#ffb52e;--m1:#b06be0;--toast:#fff;--toastink:#4a0b31;--sans:Quicksand,"Segoe UI",sans-serif;--serif:Milonga,Georgia,serif;--hw:400;--r:30px 12px 30px 12px;--rb:20px 9px 20px 9px;--scene:url(art/fae.svg);--spark:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+[data-theme=horror]{color-scheme:dark;--bg:#10120f;--panel:#1a1d18;--raise:#31362d;--ink:#e9e7d7;--dim:#b2b5a2;--line:#484f40;--edge:#87907a;--well:#070806;--on:#cdd957;--onink:#10120d;--red:#b3261a;--redink:#fff;--dark:#10120d;--pick:#d9d6c0;--pickink:#14160f;--focus:#fff;--good:#a9cc78;--bad:#ff9a84;--link:#d8e070;--icon:#c9c7ae;--keyedge:#050604;--keylight:#ffffff14;--head:linear-gradient(#22261f,#141611);--headline:#8f1f15;--frame:linear-gradient(#5b6152,#2b2f27);--m1:#8fae5a;--toast:#e9e7d7;--toastink:#14160f;--sans:Saira,"Segoe UI",sans-serif;--serif:"Special Elite","Courier New",monospace;--hw:400;--r:16px 4px 20px 5px/5px 18px 4px 16px;--rb:12px 3px 14px 4px/4px 12px 3px 12px;--scene:url(art/horror.svg);--spark:polygon(40% 0,70% 20%,100% 45%,75% 70%,60% 100%,30% 80%,0 60%,20% 25%);--turn:30deg}
+[data-theme=wasteland]{color-scheme:dark;--bg:#06110a;--panel:#0a1b0f;--raise:#14401f;--ink:#8dffa6;--dim:#66d883;--line:#237a3f;--edge:#45b367;--well:#020804;--on:#ffc247;--onink:#04140a;--red:#ff7a5c;--redink:#04140a;--dark:#04140a;--pick:#5dff86;--pickink:#04140a;--focus:#fff;--good:#5dff86;--bad:#ff9c82;--link:#ffc247;--icon:#5dff86;--keyedge:#2f9c54;--keylight:#0000;--head:#0a1a0e;--headline:#2f9c54;--frame:#2f9c54;--m1:#5dff86;--toast:#5dff86;--toastink:#04140a;--sans:VT323,Consolas,monospace;--serif:VT323,Consolas,monospace;--hw:400;--r:0;--rb:0;--scene:url(art/wasteland.svg)}
+[data-theme=scifi]{color-scheme:dark;--bg:#070d1c;--panel:#101d38;--raise:#20385f;--ink:#eaf3ff;--dim:#a9bfe0;--line:#2d4f86;--edge:#6a92d2;--well:#040813;--on:#ffb04a;--onink:#06101f;--red:#ff776d;--redink:#06101f;--dark:#06101f;--pick:#7fe7f2;--pickink:#05202a;--focus:#fff;--good:#56e0ad;--bad:#ffa39b;--link:#7fe7f2;--icon:#7fe7f2;--keyedge:#31558f;--keylight:#ffffff2e;--head:linear-gradient(#1b3058,#101d38);--headline:#7fe7f2;--frame:linear-gradient(#8fb0de,#37598f);--m1:#56e0ad;--toast:#eaf3ff;--toastink:#06101f;--sans:"Exo 2","Segoe UI",sans-serif;--serif:"Exo 2","Segoe UI",sans-serif;--hw:600;--r:20px;--rb:22px;--scene:url(art/scifi.svg);--spark:circle(38%)}
+
+/* A motif in the corner of each button, tinted with the button's own colour */
+html:not([data-theme=academic]) .key::after{content:"";position:absolute;right:-7%;bottom:25%;width:50%;height:50%;background:var(--lamp);opacity:.2;pointer-events:none;-webkit-mask:var(--motif) 50%/contain no-repeat;mask:var(--motif) 50%/contain no-repeat}
+html:not([data-theme=academic]) .key.lit::after{background:var(--litink);opacity:.14}
+html:not([data-theme=academic]) .key.blank::after{display:none}
+html:not([data-theme=academic]) .key>*{position:relative;z-index:1}
+html:not([data-theme=academic]) .bigchat .key::after{right:6px;bottom:12%;width:44px;height:76%}
+
+html[data-theme=gothic] .key{--motif:url(art/m-rose.svg);border-radius:50% 50% 5px 5px/36% 36% 3px 3px;border-color:#5d5b72;outline:2px solid #07070a;outline-offset:-5px;padding:12% 9% 10%;text-align:center}
+html[data-theme=gothic] .key::after{right:25%;bottom:30%;opacity:.26}
+html[data-theme=gothic] .key .top{flex-direction:column;align-items:center;gap:2px;text-align:center}
+html[data-theme=gothic] .key .name{font-size:clamp(17px,18cqw,31px);line-height:1}
+html[data-theme=gothic] .key.lit{background:radial-gradient(circle at 50% 38%,#ffffffa6,transparent 52%),var(--lamp)}
+html[data-theme=gothic] header h1{font-size:40px}html[data-theme=gothic] :is(#chat,#switches,#builder,#setup) h2{font-size:28px}
+html[data-theme=gothic] #monitor{border-radius:60px 60px 8px 8px/26px 26px 8px 8px}html[data-theme=gothic] #tally{border-radius:54px 54px 4px 4px/22px 22px 4px 4px}
+html[data-theme=gothic] .bigchat .key{border-radius:10px;outline:0;text-align:left;padding:4px 12px 8px}html[data-theme=gothic] .bigchat .key .name{font-size:22px}html[data-theme=gothic] .bigchat .key::after{right:6px;bottom:12%}
+
+html[data-theme=cyberpunk] .key{--motif:url(art/m-circuit.svg);border:2px solid var(--lamp);border-radius:0;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));background:linear-gradient(225deg,var(--lamp) 16px,transparent 16.5px),linear-gradient(45deg,var(--lamp) 16px,transparent 16.5px),linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 0 26px color-mix(in srgb,var(--lamp) 22%,transparent)}
+html[data-theme=cyberpunk] .key::after{right:0;bottom:auto;top:30%;opacity:.5}
+html[data-theme=cyberpunk] .key svg{color:var(--lamp)}html[data-theme=cyberpunk] .key .tag{margin-right:12px}
+html[data-theme=cyberpunk] .key.lit{background:repeating-linear-gradient(0deg,#0000 0 5px,#0000000f 5px 7px),var(--lamp)}html[data-theme=cyberpunk] .key.lit svg{color:var(--litink)}
+html[data-theme=cyberpunk] .key.blank{border:2px dashed var(--edge);background:none}html[data-theme=cyberpunk] .key.sel{border-color:#fff;box-shadow:inset 0 0 0 4px var(--on)}
+html[data-theme=cyberpunk] :is(nav button,#edit,.gold,.bright){clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+html[data-theme=cyberpunk] header h1{text-transform:uppercase;letter-spacing:.04em;text-shadow:2px 0 #ff4d94,-2px 0 #00c3d9}
+html[data-theme=cyberpunk] .bigchat .key .name{font-size:17px}html[data-theme=cyberpunk] .bigchat .key{padding-left:20px;clip-path:none;background:linear-gradient(var(--c1),var(--c2))}html[data-theme=cyberpunk] .bigchat .key.lit{background:var(--lamp)}html[data-theme=cyberpunk] .bigchat .key::after{top:12%}
+
+html[data-theme=vampiric] .key{--motif:url(art/m-bat.svg);border-width:2px;background:radial-gradient(circle at 50% 0,#ffffff14,transparent 60%),linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 0 0 4px #0000004d,inset 0 -6px 0 var(--lamp),0 5px 10px #0008}
+html[data-theme=vampiric] .key:is([data-color=Blue],[data-color=White]){--motif:url(art/m-moon.svg)}html[data-theme=vampiric] .key:is([data-color=Amber],[data-color=Green]){--motif:url(art/m-drop.svg)}
+html[data-theme=vampiric] .key::after{opacity:.34;width:58%}html[data-theme=vampiric] .key[data-color=Red]::after{background:#ff4a5e}
+html[data-theme=vampiric] .key .name{font-size:clamp(13px,12.5cqw,22px);line-height:1.15}
+html[data-theme=vampiric] .key.lit{border-color:#ffe2ae;background:radial-gradient(circle at 50% 10%,#ffffff2e,transparent 65%),var(--lamp);box-shadow:0 0 18px var(--lamp)}html[data-theme=vampiric] .key.lit::after{opacity:.2}
+html[data-theme=vampiric] header{border-bottom:0;z-index:2}html[data-theme=vampiric] header::after{content:"";position:absolute;left:0;right:0;top:100%;height:26px;background:#7d1023;-webkit-mask:url(art/drip.svg) 0 0/200px 26px repeat-x;mask:url(art/drip.svg) 0 0/200px 26px repeat-x;pointer-events:none}html[data-theme=vampiric] header{position:relative}
+html[data-theme=vampiric] nav{padding-top:30px}html[data-theme=vampiric] .fader input{accent-color:#dcb56c}
+html[data-theme=vampiric] header h1{font-size:29px}html[data-theme=vampiric] .bigchat .key .name{font-size:15px}
+
+html[data-theme=fae] body{background:url(art/dust.png),var(--bg);font-weight:600}html[data-theme=fae] ::placeholder{color:#8d4a6d;opacity:1}
+html[data-theme=fae] .gold{background:url(art/glitter.png) 0 0/180px,var(--on);text-shadow:0 0 4px #ffe9a8,0 0 4px #ffe9a8}
+html[data-theme=fae] .key{--motif:url(art/m-petal.svg);border-width:2px;border-radius:34px 12px 38px 12px;box-shadow:0 4px 0 var(--lamp),0 9px 16px #7a0a4533}
+html[data-theme=fae] .key[data-color=Amber]{--motif:url(art/m-cap.svg)}html[data-theme=fae] .key[data-color=Green]{--motif:url(art/m-leaf.svg)}html[data-theme=fae] .key[data-color=Blue]{--motif:url(art/m-dew.svg)}html[data-theme=fae] .key[data-color=Violet]{--motif:url(art/m-wing.svg)}html[data-theme=fae] .key[data-color=White]{--motif:url(art/m-moon.svg)}
+html[data-theme=fae] .key::after{opacity:.3}html[data-theme=fae] .key.lit::after{background:#fff;opacity:.3}
+html[data-theme=fae] .key::before{content:"";position:absolute;inset:0;background:url(art/glitter.png) 0 0/200px;opacity:.5;-webkit-mask:linear-gradient(205deg,#000,transparent 46%);mask:linear-gradient(205deg,#000,transparent 46%)}
+html[data-theme=fae] .key .top svg{padding:5px;border-radius:50%;background:#fffc;color:#8a0747;width:clamp(30px,32cqw,50px)}html[data-theme=fae] .key .tag{padding:1px 8px;border-radius:99px;background:#fff;color:#6b0639;white-space:nowrap}
+html[data-theme=fae] .key.lit{border-color:#fff;box-shadow:0 0 0 2px var(--lamp),0 0 20px 3px var(--lamp)}html[data-theme=fae] .key.lit .name{text-shadow:0 0 5px var(--lamp),0 0 5px var(--lamp)}html[data-theme=fae] .key.lit::before{opacity:1;-webkit-mask:linear-gradient(#000 48%,#0000 68%);mask:linear-gradient(#000 48%,#0000 68%)}
+html[data-theme=fae] .key.blank{background:#ffe4efd9;border:2px dashed var(--ink);box-shadow:none}html[data-theme=fae] .key.blank::before{display:none}html[data-theme=fae] .key.sel{border-color:#fff;box-shadow:0 0 0 4px var(--pick)}
+html[data-theme=fae] header{border-bottom:0;position:relative}html[data-theme=fae] header h1{font-size:38px}html[data-theme=fae] header .quiet{background:#fff6fa}html[data-theme=fae] #edit.quiet{background:var(--pick);color:#fff}
+html[data-theme=fae] header::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 8px);height:46px;background:url(art/garland.svg) 50% 0/320px 46px repeat-x;pointer-events:none;z-index:1}html[data-theme=fae] nav{padding-top:34px}
+html[data-theme=fae] #monitor{position:relative;margin:10px 4px 0 0;padding:9px}html[data-theme=fae] #monitor::after{content:"";position:absolute;right:-4px;top:-12px;width:64px;height:54px;background:url(art/butterfly.svg) 50%/contain no-repeat;pointer-events:none}html[data-theme=fae] #tally{border-radius:22px 8px 22px 8px}
+html[data-theme=fae] #faders{background:var(--panel);border:2px solid var(--line);border-radius:14px 30px 14px 30px;padding:4px 16px 10px}html[data-theme=fae] #faders:empty{display:none}html[data-theme=fae] .meter{background:#ffc9df;border-radius:9px}
+html[data-theme=fae] .meter i{background:linear-gradient(90deg,#b06be0 0 55%,#ff5fab 65% 82%,var(--red) 88%)}
+html[data-theme=fae] #switches{background:#ffe4efe6;padding:10px;border-radius:24px 12px 24px 12px}html[data-theme=fae] .switch.choice[aria-pressed=true]{border-color:var(--pick)}html[data-theme=fae] #pair{background:var(--panel);padding:32px 24px;margin-top:6vh;border-radius:40px 18px 40px 18px}
+html[data-theme=fae] .bigchat .key{border-radius:22px 10px 22px 10px}html[data-theme=fae] .bigchat .key .top svg{width:34px}html[data-theme=fae] .bigchat #rail{padding-right:2px}
+html[data-theme=fae] .chips [aria-pressed=true],html[data-theme=fae] .apps [aria-pressed=true]{background:var(--pick);color:#fff}html[data-theme=fae] #looks .look[aria-pressed=true]{border-color:var(--pick);outline-color:var(--pick)}html[data-theme=fae] .step button:first-child[aria-pressed=true]{border-color:var(--pick)}
+
+html[data-theme=horror] body{background:radial-gradient(ellipse at 50% 40%,transparent 40%,#000 120%),var(--bg)}
+html[data-theme=horror] .key{--motif:url(art/m-claw.svg);background:radial-gradient(ellipse at 50% 40%,transparent 35%,#0009),linear-gradient(var(--c1),var(--c2));border-radius:22px 5px 26px 7px/6px 24px 5px 20px;box-shadow:inset 0 0 0 1px #ffffff12,inset 0 -5px 0 var(--lamp)}
+html[data-theme=horror] .key:is([data-color=Green],[data-color=Blue]){--motif:url(art/m-eye.svg)}html[data-theme=horror] .key:is([data-color=Violet],[data-color=White]){--motif:url(art/m-web.svg)}html[data-theme=horror] .key:is([data-color=Violet],[data-color=White])::after{right:-3px;bottom:auto;top:-3px;width:62%;height:62%}
+html[data-theme=horror] .key::after{opacity:.3}html[data-theme=horror] .key[data-color=Red]::after{background:#d8392b}
+html[data-theme=horror] .key .name{font-size:clamp(13px,13.5cqw,23px);line-height:1.15;padding-top:3px}
+html[data-theme=horror] .key.lit{background:radial-gradient(ellipse at 50% 35%,#ffffff30,transparent 55%,#00000038),var(--lamp);box-shadow:0 0 22px var(--lamp)}
+html[data-theme=horror] header h1{font:400 21px/1.5 Nosifer,fantasy;color:#ec6a55}html[data-theme=horror] .bigchat .key .name{font-size:16px}html[data-theme=horror] .bigchat .key:is([data-color=Violet],[data-color=White])::after{top:0;right:0;width:56px;height:100%}
+
+html[data-theme=wasteland] body{font-size:19px}html[data-theme=wasteland] :is(button,.fader b,label,#under,.f>b,#toast,#air){font-weight:400}html[data-theme=wasteland] :is(nav button,.chips button,.switch,header button){font-size:20px}html[data-theme=wasteland] .switch span,html[data-theme=wasteland] #looks small{font-size:16px}html[data-theme=wasteland] #looks .look b{font-size:20px}
+html[data-theme=wasteland] body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#00000042 2px 4px),radial-gradient(ellipse at 50% 50%,#0000 60%,#0007 110%)}
+html[data-theme=wasteland] button:not(.key):not(.gold):not(.bright):not([aria-pressed=true]):not(.look):not(.danger):not(.swatches button){background:#0a1f10;box-shadow:inset 0 0 0 2px var(--line)}
+html[data-theme=wasteland] .key{--motif:url(art/m-atom.svg);border:2px solid var(--keyedge);box-shadow:inset 0 0 0 4px #06110a,inset 0 0 0 5px #1f6b37,inset 0 0 30px #5dff8618;padding:10% 10% 9%}
+html[data-theme=wasteland] .key[data-color=Red]{--motif:url(art/m-trefoil.svg)}html[data-theme=wasteland] .key::after{right:6%;bottom:26%;width:40%;height:40%;background:#5dff86;opacity:.2}
+html[data-theme=wasteland] .key .name{font-size:clamp(18px,19cqw,34px);line-height:.95;text-transform:uppercase}html[data-theme=wasteland] .key .top{font-size:clamp(15px,13cqw,20px)}
+html[data-theme=wasteland] .key.lit{border-color:var(--lamp);box-shadow:inset 0 0 0 4px #06110a,0 0 16px var(--lamp);text-shadow:none}html[data-theme=wasteland] .key.blank{border-style:dashed;box-shadow:none}html[data-theme=wasteland] .key.sel{border-color:#fff}
+html[data-theme=wasteland] :is(h1,h2){text-transform:uppercase;text-shadow:0 0 10px #5dff8688}html[data-theme=wasteland] header h1{font-size:40px}html[data-theme=wasteland] header h1::before{content:"> "}html[data-theme=wasteland] :is(#chat,#switches,#builder,#setup) h2{font-size:27px}
+html[data-theme=wasteland] #picture{position:relative;z-index:10}
+html[data-theme=wasteland] .bigchat .key{box-shadow:none;padding:4px 12px 6px}html[data-theme=wasteland] .bigchat .key .name{font-size:21px}html[data-theme=wasteland] .bigchat .key::after{right:6px;bottom:12%}html[data-theme=wasteland] .bigchat #lines{font-size:calc(var(--chat,24px) + 3px)}
+
+html[data-theme=scifi] .key{--motif:url(art/m-orbit.svg);border:2px solid var(--keyedge);border-radius:26px;padding:9% 9% 10% 15%;box-shadow:inset 0 1px 0 var(--keylight),0 6px 14px #0006}
+html[data-theme=scifi] .key:is([data-color=Red],[data-color=Violet],[data-color=Amber]){--motif:url(art/m-planet.svg)}
+html[data-theme=scifi] .key::before{content:"";position:absolute;left:6%;top:16%;bottom:16%;width:5px;border-radius:9px;background:var(--lamp);box-shadow:0 0 10px var(--lamp)}html[data-theme=scifi] .key.lit::before{background:var(--litink);box-shadow:none}
+html[data-theme=scifi] .key::after{opacity:.3}html[data-theme=scifi] .key.lit{border-color:#fff;background:linear-gradient(#ffffff3d,transparent 50%),var(--lamp);box-shadow:0 0 22px var(--lamp)}html[data-theme=scifi] .key.blank::before{display:none}
+html[data-theme=scifi] .key .name{font-size:clamp(14px,14cqw,24px)}html[data-theme=scifi] header h1{font:400 23px/1.3 Michroma,sans-serif;text-transform:uppercase;letter-spacing:.06em}
+html[data-theme=scifi] nav button{box-shadow:inset 0 0 0 2px #2d4f86}html[data-theme=scifi] textarea{border-radius:14px}html[data-theme=scifi] .bigchat .key{border-radius:20px;padding:4px 12px 6px 22px}html[data-theme=scifi] .bigchat .key::before{left:8px}html[data-theme=scifi] .bigchat .key .name{font-size:17px}
+html[data-theme=scifi] .step button:first-child,html[data-theme=scifi] .switch{border-radius:14px}
+
+/* Decoration gives way where there is little room */
+@media(max-width:820px){html:is([data-theme=vampiric],[data-theme=fae]) header{position:sticky}}
+@media(max-height:620px){html:is([data-theme=vampiric],[data-theme=fae]) header::after{display:none}html:is([data-theme=vampiric],[data-theme=fae]) nav{padding-top:12px}html:is([data-theme=vampiric],[data-theme=fae]) .chatting nav{padding-top:6px}}
+html[data-theme] #picture{background:#000}html[data-theme] #picture p{color:#ddd}
+html:is([data-theme=gothic],[data-theme=cyberpunk],[data-theme=vampiric],[data-theme=horror],[data-theme=wasteland],[data-theme=scifi]) #faders:not(:empty){background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:0 12px 3px}
+html:is([data-theme=gothic],[data-theme=cyberpunk],[data-theme=vampiric],[data-theme=horror],[data-theme=wasteland],[data-theme=scifi]) .bigchat #switches{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 8px}
+@media(max-width:820px){html[data-theme=wasteland] header h1{font-size:30px}html[data-theme=wasteland] header h1::before{content:""}html[data-theme=scifi] header h1{font-size:15px;letter-spacing:0}}
+html[data-theme=wasteland] #monitor{z-index:10}html[data-theme=wasteland] :is(input,select,textarea){font-size:21px}html[data-theme=wasteland] #status{font-size:18px}
+html:not([data-theme=academic]) .bigchat #rail{gap:8px}html[data-theme=fae] .bigchat #switches{padding:4px 10px}html[data-theme=fae] .bigchat #faders{padding:0 16px 4px}html[data-theme=fae] .bigchat #monitor{margin-top:6px}
+@media(min-width:821px) and (min-height:761px){html:is([data-theme=fae],[data-theme=vampiric],[data-theme=wasteland]) .bigchat #monitor{width:80%;align-self:center}}
