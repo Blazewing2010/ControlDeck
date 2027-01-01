@@ -17,6 +17,8 @@ import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -45,6 +47,7 @@ public class MainActivity extends Activity {
   private SharedPreferences saved;
   private volatile int search = 0;
   private boolean failed;
+  private ValueCallback<Uri[]> picking;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -77,6 +80,17 @@ public class MainActivity extends Activity {
         if (!failed && !"about:blank".equals(url)) { search++; finder.setVisibility(View.GONE); web.setVisibility(View.VISIBLE); }
       }
     });
+    // Lets the page ask for a picture, for the background of a look
+    web.setWebChromeClient(new WebChromeClient() {
+      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> answer, FileChooserParams p) {
+        if (picking != null) picking.onReceiveValue(null);
+        picking = answer;
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("image/*");
+        try { startActivityForResult(i, 1); return true; } catch (Exception e) { picking = null; return false; }
+      }
+    });
     root.addView(web, new FrameLayout.LayoutParams(-1, -1));
     root.addView(makeFinder(), new FrameLayout.LayoutParams(-1, -1));
     setContentView(root);
@@ -94,6 +108,13 @@ public class MainActivity extends Activity {
     });
     String url = saved.getString("url", "");
     if (url.isEmpty()) find("Looking for your computer. Start the deck there first."); else open(url);
+  }
+
+  @Override protected void onActivityResult(int request, int result, Intent data) {
+    super.onActivityResult(request, result, data);
+    if (request != 1 || picking == null) return;
+    picking.onReceiveValue(result == RESULT_OK && data != null && data.getData() != null ? new Uri[] { data.getData() } : null);
+    picking = null;
   }
 
   private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }

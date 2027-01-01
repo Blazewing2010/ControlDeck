@@ -180,7 +180,7 @@ $('lines').addEventListener('scroll', () => { const b = $('lines'); if (b.scroll
 function chatSize(by) { const n = Math.max(16, Math.min(44, (+keep.get('chatsize', 0) || (Math.min(innerWidth, innerHeight) <= 600 ? 18 : 24)) + by)); if (by) keep.set('chatsize', n); document.documentElement.style.setProperty('--chat', n + 'px'); $('smaller').disabled = n <= 16; $('larger').disabled = n >= 44; toNewest(); }
 $('smaller').addEventListener('click', () => chatSize(-2)); $('larger').addEventListener('click', () => chatSize(2)); chatSize(0);
 // Lifts dark chat colours so names stay readable on a dark panel, and darkens pale ones on a light panel
-function readable(c) { if (!/^#[0-9a-f]{6}$/i.test(c)) return 'var(--link)'; let v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); const lum = v[0] * .3 + v[1] * .59 + v[2] * .11; if (Looks.now.light) { if (lum > 85) v = v.map((x) => Math.round(x * 85 / lum)); } else if (lum < 140) { const k = (140 - lum) / (255 - lum); v = v.map((x) => Math.round(x + (255 - x) * k)); } return `rgb(${v})`; }
+function readable(c) { if (!/^#[0-9a-f]{6}$/i.test(c)) return 'var(--link)'; if (Looks.now.mine) return Looks.legible(c); let v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); const lum = v[0] * .3 + v[1] * .59 + v[2] * .11; if (Looks.now.light) { if (lum > 85) v = v.map((x) => Math.round(x * 85 / lum)); } else if (lum < 140) { const k = (140 - lum) / (255 - lum); v = v.map((x) => Math.round(x + (255 - x) * k)); } return `rgb(${v})`; }
 // With an on-screen keyboard open there is little room, so the chat screen shows only chat while you type
 $('sayText').addEventListener('focus', () => { $('app').classList.add('typing'); if ($('newest').hidden) toNewest(); }); $('sayText').addEventListener('blur', () => { $('app').classList.remove('typing'); if ($('newest').hidden) toNewest(); });
 $('say').querySelector('button').addEventListener('mousedown', (e) => e.preventDefault()); // keeps the keyboard open and the button still
@@ -269,6 +269,49 @@ function drawBuilder() {
 $('edit').addEventListener('click', () => { editing = !editing; draft = null; recording = false; draw(); });
 $('undo').addEventListener('click', tried(async () => { await ask('edit', { op: 'undo' }); draft = null; draw(); }));
 
+// ---------- Looks you make ----------
+let making = null, confirmDrop = false;
+const recolor = () => { for (const b of document.querySelectorAll('#lines b')) b.style.color = readable(b.dataset.c); };
+const keepLook = () => { keep.set('theme', Looks.id); if (Looks.now.mine) keep.set('mine', JSON.stringify(Looks.now.d)); };
+// Another screen may have changed or deleted the look this one wears
+function freshLook() { if (making || !Looks.now.mine) return; const d = deck.looks.find((l) => l.id === Looks.id); if (d && JSON.stringify(d) === JSON.stringify(Looks.now.d)) return; Looks.set(Looks.id, deck.looks); keepLook(); recolor(); }
+function startMaking(d) { making = { d: Looks.tidy(d || { ...Looks.BLANK, name: '' }), was: Looks.id, picture: '', shown: '' }; if (!d) making.d.id = undefined; drawSetup(); $('setup').scrollTop = 0; }
+function stopMaking(id) { making = null; Looks.set(id, deck.looks); keepLook(); recolor(); drawSetup(); }
+// Shrinks a picture to a size every screen can load quickly
+async function shrink(f) {
+  const url = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('That file is not a picture this browser can open')); i.src = url; });
+  for (const [side, q] of [[1920, .82], [1920, .68], [1600, .6], [1280, .55], [960, .5]]) {
+    const k = Math.min(1, side / Math.max(img.width, img.height)), c = el('canvas', { width: Math.max(1, Math.round(img.width * k)), height: Math.max(1, Math.round(img.height * k)) }), x = c.getContext('2d');
+    x.fillStyle = making ? making.d.bg : '#000'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); const out = c.toDataURL('image/jpeg', q); if (out.length < 9e5) return out;
+  }
+  throw new Error('That picture is too big');
+}
+function makerPage() {
+  const m = making, d = m.d, C = Object.keys(Looks.T.academic.LAMP), show = () => { const t = Looks.make(d); if (m.picture) t.v.scene = `url(${m.picture})`; Looks.wear(t, Looks.id); if (m.picture) document.documentElement.setAttribute('data-pic', 'own'); return t; };
+  const sample = el('div', { className: 'sample' }), paint = () => { const t = show(); recolor(); sample.replaceChildren(...[['Gameplay', 'Red', 'scene', 1], ['Alerts', 'Amber', 'eye', 1], ['Starting soon', 'Red', 'scene'], ['Clip that', 'Violet', 'film'], ['Mute mic', 'Green', 'mic'], ['Run 90s ad', 'White', 'ad']].map(([n, c, i, on]) => el('div', { className: 'key' + (on ? ' lit' : ''), 'data-color': c, css: { '--lamp': t.LAMP[c], '--litink': t.LITINK[c], '--c1': t.CLOTH[c][0], '--c2': t.CLOTH[c][1] } }, el('span', { className: 'top' }, icon(i), el('span', { className: 'tag' }, on ? 'On' : '')), el('span', { className: 'name' }, n)))); };
+  const set = (k, v) => { d[k] = v; drawSetup(); };
+  const color = (label, get, put) => { const a = el('input', { type: 'color', value: get(), 'aria-label': label }), t = el('input', { value: get(), maxLength: 7, spellcheck: false, autocomplete: 'off', 'aria-label': label + ' code' }); const take = (v) => { v = v.trim().toLowerCase(); if (/^[0-9a-f]{6}$/.test(v)) v = '#' + v; if (!/^#[0-9a-f]{6}$/.test(v)) return; put(v); a.value = v; if (document.activeElement !== t) t.value = v; paint(); }; a.addEventListener('input', () => take(a.value)); t.addEventListener('input', () => take(t.value)); return el('label', {}, label, el('span', {}, a, t)); };
+  const pick = (label, list, now, go, cls) => el('div', { className: 'f' }, el('b', {}, label), el('div', { className: 'chips ' + (cls || ''), role: 'group', 'aria-label': label }, list.map(([v, n, p]) => el('button', { type: 'button', 'aria-pressed': String(v === now), ...p, on: { click: () => go(v) } }, n))));
+  const from = (t, id) => { const probe = el('i', { 'data-theme': id, hidden: true }); document.body.append(probe); const g = getComputedStyle(probe), v = (n, or) => { const x = g.getPropertyValue('--' + n).trim(); return /^#[0-9a-f]{6}$/i.test(x) ? x : /^#[0-9a-f]{3}$/i.test(x) ? '#' + [...x.slice(1)].map((y) => y + y).join('') : or; }; Object.assign(d, { bg: v('bg', d.bg), pick: v('pick', d.pick), lamp: [...t.lamp] }); const f = g.getPropertyValue('--serif').split(',')[0].replace(/"/g, '').trim(); if (Looks.FONTS[f]) d.font = f; d.scene = Looks.SCENES.includes(id) ? id : ''; d.pic = ''; m.picture = ''; probe.remove(); drawSetup(); };
+  const file = el('input', { type: 'file', accept: 'image/*', hidden: true, on: { change: tried(async (e) => { const f = e.target.files[0]; if (!f) return; m.picture = await shrink(f); d.scene = ''; d.pic = ''; if (making === m) drawSetup(); }) } });
+  const ownPic = !!(m.picture || d.pic), name = el('input', { id: 'lname', value: d.name, maxLength: 30, placeholder: 'My look', autocomplete: 'off', on: { input: (e) => { d.name = e.target.value; } } });
+  const save = tried(async () => { const r = await ask('look', { look: d, picture: m.picture || undefined }); if (!deck.looks.some((l) => l.id === r.look.id)) deck.looks.push(r.look); else deck.looks = deck.looks.map((l) => (l.id === r.look.id ? r.look : l)); stopMaking(r.look.id); toast('Look saved. Every screen can wear it.'); });
+  const page = el('div', { className: 'wrap' }, el('div', { className: 'row' }, el('h1', { className: 'grow' }, d.id ? 'Change your look' : 'Make your own look'), btn('Cancel', () => stopMaking(m.was)), btn('Save look', save, { className: 'gold' })),
+    el('div', { id: 'maker' }, el('section', { className: 'tools' },
+      el('div', { className: 'f' }, el('label', { htmlFor: 'lname' }, 'Name'), name),
+      pick('Start from the colors of', Object.entries(Looks.T).map(([id, t]) => [id, t.name]), '', (id) => from(Looks.T[id], id)),
+      el('div', { className: 'f' }, el('b', {}, 'Colors'), el('div', { className: 'colors' }, color('Background', () => d.bg, (v) => { d.bg = v; }), color('Tabs and accents', () => d.pick, (v) => { d.pick = v; }), ['On air', 'Switched on', 'Third', 'Fourth', 'Fifth', 'Sixth'].map((n, i) => color(i < 2 ? n : n + ' button', () => d.lamp[i], (v) => { d.lamp[i] = v; })))),
+      el('p', {}, 'Text color is worked out for you. If a color would be hard to read, the deck shifts its shade a little.'),
+      pick('Font', Object.keys(Looks.FONTS).map((f) => [f, f, { css: { 'font-family': `"${f}"`, 'font-size': Math.round(17 * Looks.FONTS[f]) + 'px', 'font-weight': Looks.make({ font: f }).v.hw } }]), d.font, (v) => set('font', v)),
+      pick('Button shape', Object.entries(Looks.SHAPES), d.shape, (v) => set('shape', v)),
+      pick('Picture on the buttons', Looks.MOTIFS.map((x) => [x, x ? el('i', { css: { '--m': `url(art/m-${x}.svg)` } }) : '✕', { 'aria-label': x || 'None' }]), d.motif, (v) => set('motif', v), 'motifs'),
+      el('div', { className: 'f' }, pick('Background picture', Looks.SCENES.map((x) => [x, x ? Looks.T[x].name : 'None']), ownPic ? '-' : d.scene, (v) => { d.pic = ''; m.picture = ''; set('scene', v); }), el('div', { className: 'row' }, btn(ownPic ? 'Choose a different picture' : 'Use a picture of mine', () => file.click(), { className: ownPic ? 'gold' : '' }), file)),
+      ownPic ? pick('How strongly your picture shows', [[0, 'Faint'], [1, 'Medium'], [2, 'Full']], d.veil, (v) => set('veil', v)) : null),
+    el('section', { className: 'try' }, el('h2', {}, 'How it looks'), sample)));
+  paint(); return page;
+}
+
 // ---------- Setup ----------
 let info = null;
 async function openSetup() { setupOpen = true; try { info = await ask('setup'); drawSetup(); } catch (e) { setupOpen = false; toast(e.message, true); } }
@@ -281,9 +324,14 @@ function drawSetup() {
     el('p', {}, 'Twitch asks every program to have its own ID. You make yours once:'),
             el('ol', {}, el('li', {}, 'Go to ', ext('https://dev.twitch.tv/console/apps', 'your Twitch developer apps'), ' and press Register Your Application. Twitch needs two-factor sign-in turned on.'), el('li', {}, 'Name it anything, such as your channel name plus Deck.'), el('li', {}, 'For OAuth Redirect URLs, enter ', el('code', {}, 'http://localhost'), '.'), el('li', {}, 'For Category, choose Broadcaster Suite. For Client Type, choose Public.'), el('li', {}, 'Create it, open Manage, and copy the Client ID here.')),
             (() => { const c = el('input', { id: 'cid', placeholder: 'Client ID', value: info.clientId, autocomplete: 'off' }); return el('div', { className: 'row' }, el('div', { className: 'grow' }, c), btn('Connect Twitch', tried(() => ask('twitch', { clientId: c.value })), { className: 'gold' })); })()];
-  const wear = (id) => { Looks.set(id); keep.set('theme', id); for (const b of document.querySelectorAll('#lines b')) b.style.color = readable(b.dataset.c); drawSetup(); };
+  if (making) { box.replaceChildren(makerPage()); box.hidden = false; $('app').hidden = true; box.scrollTop = at; return; }
+  const wear = (id) => { Looks.set(id, deck.looks); keepLook(); recolor(); drawSetup(); };
+  const tile = (id, t) => { const b = el('button', { type: 'button', className: 'look', 'data-theme': id, 'aria-pressed': String(id === Looks.id), on: { click: () => wear(id) } }, el('b', {}, t.name), el('small', {}, t.say), el('span', { className: 'dots' }, t.lamp.slice(0, 5).map((c) => el('i', { css: { background: c } })))); if (t.mine) Looks.dress(b, t); return b; };
+  const own = Looks.now.mine && deck.looks.find((l) => l.id === Looks.id);
   const looks = el('section', {}, el('h2', {}, 'Look'), el('p', {}, 'Each screen can wear its own. This changes only the screen you are on.'),
-    el('div', { id: 'looks', role: 'group', 'aria-label': 'Look' }, Object.entries(Looks.T).map(([id, t]) => el('button', { type: 'button', className: 'look', 'data-theme': id, 'aria-pressed': String(id === Looks.id), on: { click: () => wear(id) } }, el('b', {}, t.name), el('small', {}, t.say), el('span', { className: 'dots' }, t.lamp.slice(0, 5).map((c) => el('i', { css: { background: c } })))))));
+    el('div', { id: 'looks', role: 'group', 'aria-label': 'Look' }, deck.looks.map((l) => tile(l.id, Looks.make(l))), Object.entries(Looks.T).map(([id, t]) => tile(id, t)), el('button', { type: 'button', className: 'look new', on: { click: () => startMaking(null) } }, el('b', {}, 'Make your own'), el('small', {}, 'Colors, font, shape and picture'))),
+    own ? el('div', { className: 'row' }, btn('Change ' + (own.name || 'this look'), () => startMaking(own)), btn('Copy it', () => startMaking({ ...own, id: undefined, pic: '', name: (own.name || 'My look').slice(0, 25) + ' 2' })), btn('Delete it', tried(async () => { if (!confirmDrop) { confirmDrop = true; drawSetup(); setTimeout(() => { confirmDrop = false; if (setupOpen && !making) drawSetup(); }, 4000); return; } confirmDrop = false; await ask('dropLook', { id: own.id }); }), { className: 'danger' })) : null);
+  if (confirmDrop && own) looks.querySelector('.danger').textContent = 'Tap again to delete it';
   const parts = [
     el('section', {}, el('h2', {}, 'OBS'),
       el('p', { className: o.connected ? 'good' : 'bad' }, o.connected ? `Connected. Collection: ${o.coll}. Profile: ${o.profile}.` : o.problem + '.'),
@@ -326,15 +374,15 @@ let shownSetup = '', retry = null;
 // The first time, a deck with nothing connected opens on Setup, where the steps are
 function welcome() { if (!keep.get('welcomed', '')) setTimeout(() => { if (keep.get('welcomed', '')) return; keep.set('welcomed', '1'); if (st && !editing && !st.obs.connected && !st.twitch.connected && !st.twitch.clientId) openSetup(); }, 4000); }
 function on(m) {
-  if (m.t === 'hello') { deck = m.deck; st = { obs: m.obs, twitch: m.twitch }; requests = m.requests; $('lost').hidden = true; $('lines').replaceChildren(); m.chat.forEach(addLine); draw(); if (setupOpen) openSetup(); else welcome(); }
+  if (m.t === 'hello') { deck = m.deck; deck.looks = deck.looks || []; freshLook(); st = { obs: m.obs, twitch: m.twitch }; requests = m.requests; $('lost').hidden = true; $('lines').replaceChildren(); m.chat.forEach(addLine); draw(); if (setupOpen) openSetup(); else welcome(); }
   else if (!st) return;
   else if (m.t === 'state') {
     const lists = JSON.stringify([st.obs.scenes, st.obs.audio.length, st.obs.connected]); st = { obs: m.obs, twitch: m.twitch };
     if (setupOpen) { const k = JSON.stringify([m.obs.connected, m.obs.problem, m.twitch.connected, m.twitch.signin, m.twitch.problem]); if (k !== shownSetup && !(document.activeElement && document.activeElement.matches('#setup input:not([type=checkbox])'))) drawSetup(); shownSetup = k; return; }
     drawTop(); drawGrid(); drawSide();
     if (editing && lists !== JSON.stringify([st.obs.scenes, st.obs.audio.length, st.obs.connected]) && !$('builder').contains(document.activeElement)) drawBuilder();
-  } else if (m.t === 'deck') { deck = m.deck; if (draft && !draft.isNew && !deck.pages.some((p) => p.buttons.some((b) => b.id === draft.id))) draft = null; if (!setupOpen) { drawTop(); drawTabs(); drawGrid(); drawSwitches(); if (!draft) drawBuilder(); } }
-  else if (m.t === 'meters') { for (const [n, f] of faders) f.bar.style.clipPath = `inset(0 ${100 - (f.muted ? 0 : (m.m[n] || 0) * 100)}% 0 0)`; }
+  } else if (m.t === 'deck') { const before = JSON.stringify(deck.looks); deck = m.deck; if (JSON.stringify(deck.looks) !== before) { freshLook(); if (setupOpen && !making) drawSetup(); } if (draft && !draft.isNew && !deck.pages.some((p) => p.buttons.some((b) => b.id === draft.id))) draft = null; if (!setupOpen) { drawTop(); drawTabs(); drawGrid(); drawSwitches(); if (!draft) drawBuilder(); } }
+  else if (m.t === 'meters') { for (const [n, f] of faders) { const v = f.muted ? 0 : m.m[n] || 0; f.bar.style.clipPath = `inset(0 ${100 - v * 100}% 0 0)`; f.bar.style.setProperty('--level', Math.min(1, v)); } }
   else if (m.t === 'shot') { if (/^data:image\/(jpe?g|png);/.test(m.src)) { $('shot').src = m.src; $('shot').hidden = false; $('nopic').hidden = true; } }
   else if (m.t === 'chat') addLine(m.line);
   else if (m.t === 'toast') toast(m.text);
@@ -353,7 +401,7 @@ function connect() {
   };
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (events) { events.close(); events = null; } clearTimeout(retry); } else if ($('pair').hidden) connect(); });
-function showPair() { if (events) { events.close(); events = null; } setupOpen = false; $('app').hidden = $('setup').hidden = $('lost').hidden = true; $('pair').hidden = false; if (!$('pairName').value) $('pairName').value = /Android/.test(navigator.userAgent) ? (/Mobile/.test(navigator.userAgent) ? 'Phone' : 'Tablet') : 'Browser'; $('pairPin').focus(); }
+function showPair() { making = null; if (events) { events.close(); events = null; } setupOpen = false; $('app').hidden = $('setup').hidden = $('lost').hidden = true; $('pair').hidden = false; if (!$('pairName').value) $('pairName').value = /Android/.test(navigator.userAgent) ? (/Mobile/.test(navigator.userAgent) ? 'Phone' : 'Tablet') : 'Browser'; $('pairPin').focus(); }
 $('pair').addEventListener('submit', async (e) => { e.preventDefault(); $('pairError').textContent = ''; try { await ask('pair', { pin: $('pairPin').value.trim(), name: $('pairName').value.trim() }); $('pairPin').value = ''; $('pair').hidden = true; connect(); } catch (x) { $('pairError').textContent = x.message; } });
 (async () => {
   const k = /^#key=([a-f0-9]{48})$/.exec(location.hash);

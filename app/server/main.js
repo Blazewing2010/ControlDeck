@@ -8,12 +8,13 @@ const { Twitch } = require('./twitch.js');
 const { Pc, WIN } = require('./pc.js');
 const { first, seed, uid, upgrade } = require('./defaults.js');
 const { A } = require('../web/actions.js');
+const Looks = require('../web/themes.js');
 
 const ROOT = path.join(__dirname, '..'), WEB = path.join(ROOT, 'web');
 // Settings live in the Windows profile, so that a new version never replaces them. An older copy keeps the folder it already uses.
 const HERE = path.join(ROOT, 'data');
 const DATA = process.env.DECK_DATA || (fs.existsSync(path.join(HERE, 'secrets.json')) || !WIN || !process.env.LOCALAPPDATA ? HERE : path.join(process.env.LOCALAPPDATA, 'Control Deck'));
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const { clientId: OURS } = require('./twitch-app.json'); // when set, people can sign in to Twitch without registering anything
 const PORT = +process.env.DECK_PORT || 4747, FIND = +process.env.DECK_FIND || 4748;
 const QUIET = process.argv.includes('--background');
@@ -28,12 +29,12 @@ const log = (m) => { const l = `${new Date().toISOString()} ${m}`; try { console
 process.on('unhandledRejection', (e) => log('error: ' + (e && e.stack || e)));
 process.on('uncaughtException', (e) => { log('error: ' + e.stack); if (e.code === 'EADDRINUSE') process.exit(1); });
 
-const cfg = read('deck.json', first); const upgraded = upgrade(cfg);
+const cfg = read('deck.json', first); const upgraded = upgrade(cfg); cfg.looks = Array.isArray(cfg.looks) ? cfg.looks.map(Looks.tidy).filter((l) => l.id) : [];
 const secret = read('secrets.json', () => ({}));
 secret.here = secret.here || randomBytes(24).toString('hex'); secret.devices = secret.devices || []; secret.twitch = secret.twitch || {}; secret.obs = secret.obs || {};
 const saveSecret = () => write('secrets.json', secret);
 saveSecret();
-const saveDeck = () => { write('deck.json', cfg); send({ t: 'deck', deck: { pages: cfg.pages } }); };
+const saveDeck = () => { write('deck.json', cfg); send({ t: 'deck', deck: { pages: cfg.pages, looks: cfg.looks } }); };
 
 const obs = new Obs(() => secret.obs);
 const twitch = new Twitch({ get: () => secret.twitch, set: (p) => { Object.assign(secret.twitch, p); saveSecret(); } });
@@ -115,6 +116,10 @@ const edits = {
 };
 const find = (id) => { const p = cfg.pages.find((x) => x.id === id); if (!p) throw new Error('That page is gone'); return p; };
 
+// Looks people made, shared by every screen. A background picture is kept as its own file beside the settings.
+const PICS = file('looks'), picFile = (l) => path.join(PICS, `${l.id}-${l.pic}.jpg`);
+const dropPic = (l) => { if (l && l.pic) fs.rmSync(picFile(l), { force: true }); };
+
 const START = ['Control Deck.exe', 'Control Deck.cmd'].map((f) => path.join(ROOT, '..', f)).find((f) => fs.existsSync(f)) || path.join(ROOT, '..', 'Control Deck.exe');
 let appList = null;
 const api = {
@@ -126,6 +131,18 @@ const api = {
     try { r = edits[b.op](b); } catch (e) { cfg.pages = JSON.parse(before); throw e; }
     undo.push(before); if (undo.length > 50) undo.shift(); saveDeck(); return r || {};
   },
+  async look({ look, picture }) {
+    const l = Looks.tidy(look), i = cfg.looks.findIndex((x) => x.id === l.id), old = cfg.looks[i]; if (!old) { l.id = uid(); if (cfg.looks.length >= 200) throw new Error('That is a lot of looks. Delete one first.'); }
+    if (picture) {
+      const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(picture), b = m && Buffer.from(m[1], 'base64');
+      if (!b || b[0] !== 0xff || b[1] !== 0xd8) throw new Error('That picture could not be read');
+      l.pic = randomBytes(8).toString('hex'); fs.mkdirSync(PICS, { recursive: true }); fs.writeFileSync(picFile(l), b);
+    } else if (l.pic && (!old || old.pic !== l.pic)) l.pic = '';
+    if (old && old.pic !== l.pic) dropPic(old);
+    if (old) cfg.looks[i] = l; else cfg.looks.push(l);
+    saveDeck(); return { look: l };
+  },
+  async dropLook({ id }) { dropPic(cfg.looks.find((l) => l.id === id)); cfg.looks = cfg.looks.filter((l) => l.id !== id); saveDeck(); },
   async level({ input, level }) { await obs.volume(input, level); },
   async say({ text: t }) { await twitch.say(t); },
   async apps() { return { apps: appList || (appList = await pc.apps()) }; },
@@ -166,7 +183,11 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });
       const s = { res, dev: dev.id, watch: url.searchParams.get('watch') === '1' };
       screens.add(s); req.on('close', () => screens.delete(s));
-      return send({ t: 'hello', deck: { pages: cfg.pages }, ...state(), chat: twitch.chat, requests: REQUESTS }, s);
+      return send({ t: 'hello', deck: { pages: cfg.pages, looks: cfg.looks }, ...state(), chat: twitch.chat, requests: REQUESTS }, s);
+    }
+    if (req.method === 'GET' && p.startsWith('/looks/')) {
+      const l = dev && cfg.looks.find((x) => x.pic && p === `/looks/${x.id}-${x.pic}.jpg`); if (!l || !fs.existsSync(picFile(l))) return reply(404, { error: 'Not found' });
+      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' }); return fs.createReadStream(picFile(l)).pipe(res);
     }
     if (req.method !== 'POST' || !p.startsWith('/api/')) return reply(404, { error: 'Not found' });
     let raw = ''; req.setEncoding('utf8');

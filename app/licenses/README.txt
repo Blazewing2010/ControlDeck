@@ -12,5 +12,13 @@ Nosifer typeface, SIL Open Font License 1.1: nosifer-OFL.txt
 Pirata One typeface, SIL Open Font License 1.1: pirata-one-OFL.txt
 Quicksand typeface, SIL Open Font License 1.1: quicksand-OFL.txt
 VT323 typeface, SIL Open Font License 1.1: vt323-OFL.txt
+Comfortaa typeface, SIL Open Font License 1.1: comfortaa-OFL.txt
+Delius Swash Caps typeface, SIL Open Font License 1.1: delius-swash-caps-OFL.txt
+Jersey 15 typeface, SIL Open Font License 1.1: jersey-15-OFL.txt
+Macondo typeface, SIL Open Font License 1.1: macondo-OFL.txt
+Press Start 2P typeface, SIL Open Font License 1.1: press-start-2p-OFL.txt
+Righteous typeface, SIL Open Font License 1.1: righteous-OFL.txt
+Rye typeface, SIL Open Font License 1.1: rye-OFL.txt
+Tilt Neon typeface, SIL Open Font License 1.1: tilt-neon-OFL.txt
 Special Elite typeface, Apache License 2.0: special-elite-license.txt
 QR Code Generator for JavaScript by Kazuhiko Arase, MIT: qrcode-MIT.txt
