@@ -13,7 +13,7 @@ const ROOT = path.join(__dirname, '..'), WEB = path.join(ROOT, 'web');
 // Settings live in the Windows profile, so that a new version never replaces them. An older copy keeps the folder it already uses.
 const HERE = path.join(ROOT, 'data');
 const DATA = process.env.DECK_DATA || (fs.existsSync(path.join(HERE, 'secrets.json')) || !WIN || !process.env.LOCALAPPDATA ? HERE : path.join(process.env.LOCALAPPDATA, 'Control Deck'));
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 const { clientId: OURS } = require('./twitch-app.json'); // when set, people can sign in to Twitch without registering anything
 const PORT = +process.env.DECK_PORT || 4747, FIND = +process.env.DECK_FIND || 4748;
 const QUIET = process.argv.includes('--background');
@@ -106,6 +106,11 @@ const edits = {
   namePage({ page, name }) { find(page).name = text(name, 30) || 'Page'; },
   dropPage({ page }) { if (cfg.pages.length < 2) throw new Error('Keep at least one page'); find(page); cfg.pages = cfg.pages.filter((p) => p.id !== page); },
   chatPage({ page, on }) { const p = find(page); if (on) p.chat = true; else delete p.chat; },
+  chatShow({ page, kind, names, show }) {
+    const p = find(page); if (!['scenes', 'sources'].includes(kind) || !Array.isArray(names)) throw new Error('Unknown change');
+    const out = new Set((p.hide || {})[kind] || []); for (const n of names.slice(0, 1000)) { if (show) out.delete(text(n, 400)); else out.add(text(n, 400)); }
+    p.hide = { ...p.hide, [kind]: [...out].slice(-2000) };
+  },
   movePage({ page, by }) { const i = cfg.pages.indexOf(find(page)); const [p] = cfg.pages.splice(i, 1); cfg.pages.splice(Math.max(0, Math.min(cfg.pages.length, i + (+by || 0))), 0, p); }
 };
 const find = (id) => { const p = cfg.pages.find((x) => x.id === id); if (!p) throw new Error('That page is gone'); return p; };

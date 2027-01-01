@@ -73,7 +73,7 @@ function tick() {
 }
 setInterval(tick, 1000);
 function drawTabs() {
-  const tabs = deck.pages.map((p) => btn(p.name, () => { page = p.id; keep.set('page', page); draft = null; draw(); }, { 'aria-pressed': String(p === pageNow()) }));
+  const tabs = deck.pages.map((p) => btn(p.name, () => { page = p.id; keep.set('page', page); draft = null; choosing = ''; draw(); }, { 'aria-pressed': String(p === pageNow()) }));
   if (editing) tabs.push(btn('+', tried(async () => { const r = await ask('edit', { op: 'addPage', name: 'New page' }); page = r.id; draft = null; draw(); }), { className: 'plus', 'aria-label': 'Add a page' }));
   $('tabs').replaceChildren(...tabs);
 }
@@ -116,18 +116,28 @@ async function press(b) {
 
 // ---------- Side: monitor, sound, chat ----------
 const faders = new Map();
-let switchesAre = '';
+let switchesAre = '', choosing = '';
+// Scenes and sources beside the chat. Each page remembers which ones you left out; anything new in OBS shows until you leave it out.
 function drawSwitches() {
-  const box = $('switches'), o = st.obs, big = $('body').classList.contains('bigchat'); box.hidden = !big;
-  if (!big) return;
-  const seen = new Set(), items = (o.items[o.scene] || []).filter((i) => !seen.has(i.name) && seen.add(i.name));
-  const k = JSON.stringify([o.connected, o.streaming, o.scene, o.scenes, items.map((i) => [i.name, i.on])]); if (k === switchesAre) return; switchesAre = k;
-  const all = () => [...box.querySelectorAll('button')], had = all().indexOf(document.activeElement);
-  const one = (name, on, tag, cls, step) => el('button', { type: 'button', className: 'switch ' + cls, 'aria-pressed': String(on), title: name, on: { click: tried(() => ask('press', { steps: [step] })) } }, el('b', {}, name), el('span', {}, tag));
+  const box = $('switches'), o = st.obs, page = pageNow(), big = $('body').classList.contains('bigchat'); box.hidden = !big;
+  if (!big) { choosing = ''; return; }
+  const sources = (names) => [...new Set(names.flatMap((n) => (o.items[n] || []).map((i) => i.name)))], here = o.items[o.scene] || [];
+  const k = JSON.stringify([o.connected, o.streaming, o.scene, o.scenes, page.id, page.hide, choosing, choosing === 'sources' ? sources(o.scenes) : 0, here.map((i) => [i.name, i.on])]); if (k === switchesAre) return; switchesAre = k;
+  const all = () => [...box.querySelectorAll('button')], had = all().indexOf(document.activeElement), at = box.scrollTop;
+  const one = (name, on, tag, cls, click) => el('button', { type: 'button', className: 'switch ' + cls, 'aria-pressed': String(on), title: name, on: { click: tried(click) } }, el('b', {}, name), el('span', {}, tag));
+  const show = (kind, names, on) => ask('edit', { op: 'chatShow', page: page.id, kind, names, show: on });
+  const part = (kind, title, every, normal, empty) => {
+    const out = new Set((page.hide || {})[kind] || []), picking = choosing === kind, shown = normal.filter((x) => !out.has(x.name));
+    return [el('div', { className: 'switchtop' }, el('h2', {}, title), every.length ? btn(picking ? 'Done' : 'Choose', () => { choosing = picking ? '' : kind; drawSwitches(); }, { className: picking ? 'gold' : 'quiet', 'aria-label': (picking ? 'Done choosing ' : 'Choose which ') + (picking ? kind : kind + ' show here') }) : null),
+      picking ? el('p', {}, `Tap the ${kind} you want here. Nothing changes on stream.`) : null,
+      picking ? el('div', { className: 'switchset' }, btn('Show all', tried(() => show(kind, every, true))), btn('Show none', tried(() => show(kind, every, false)))) : null,
+      picking ? el('div', { className: 'switchset' }, every.map((n) => one(n, !out.has(n), out.has(n) ? 'Left out' : '✓ Shows here', 'choice', () => show(kind, [n], out.has(n))))) : null,
+      picking ? null : shown.length ? el('div', { className: 'switchset' }, shown.map((x) => one(x.name, x.on, x.tag, x.cls, () => ask('press', { steps: [x.step] })))) : el('p', {}, normal.length ? 'You left these out. Tap Choose to bring some back.' : empty)];
+  };
   box.replaceChildren(...(!o.connected ? [el('p', {}, 'Your scenes and sources will appear here once OBS connects.')] : [
-    el('h2', {}, 'Scenes'), el('div', { className: 'switchset' }, o.scenes.map((n) => one(n, n === o.scene, n !== o.scene ? '' : o.streaming ? 'On air' : 'Showing', 'scene', { a: 'scene', scene: n }))),
-    el('h2', {}, 'Sources in this scene'), items.length ? el('div', { className: 'switchset' }, items.map((i) => one(i.name, i.on, i.on ? 'Shown' : 'Hidden', 'source', { a: 'source', source: i.name, scene: o.scene, mode: 'Toggle' }))) : el('p', {}, 'This scene has no sources.')]));
-  if (had >= 0 && all()[had]) all()[had].focus({ preventScroll: true });
+    ...part('scenes', 'Scenes', o.scenes, o.scenes.map((n) => ({ name: n, on: n === o.scene, tag: n !== o.scene ? '' : o.streaming ? 'On air' : 'Showing', cls: 'scene', step: { a: 'scene', scene: n } })), 'OBS has no scenes yet.'),
+    ...part('sources', 'Sources in this scene', sources(o.scenes), sources([o.scene]).map((n) => { const on = here.find((i) => i.name === n).on; return { name: n, on, tag: on ? 'Shown' : 'Hidden', cls: 'source', step: { a: 'source', source: n, scene: o.scene, mode: 'Toggle' } }; }), 'This scene has no sources.')].filter(Boolean)));
+  box.scrollTop = at; if (had >= 0 && all()[had]) all()[had].focus({ preventScroll: true });
 }
 function drawSide() {
   drawSwitches();
@@ -221,7 +231,7 @@ function pageTools() {
   return [el('h2', {}, 'Pick a button to change'), el('p', { css: { margin: 0 } }, 'Tap any button to change what it does, or tap Add to make a new one.'),
     el('div', { className: 'f' }, el('label', { htmlFor: 'pname' }, 'Name of this page'), el('div', { className: 'row' }, el('div', { className: 'grow' }, el('input', { id: 'pname', value: p.name, maxLength: 30, on: { change: (e) => go({ op: 'namePage', name: e.target.value }) } })))),
     el('div', { className: 'row' }, btn('Move page left', () => go({ op: 'movePage', by: -1 }), { disabled: i === 0 }), btn('Move page right', () => go({ op: 'movePage', by: 1 }), { disabled: i === deck.pages.length - 1 }), btn('Delete page', () => go({ op: 'dropPage' }), { className: 'danger', disabled: deck.pages.length < 2 })),
-    el('label', { className: 'tick' }, el('input', { type: 'checkbox', checked: !!p.chat, on: { change: (e) => go({ op: 'chatPage', on: e.target.checked }) } }), 'Give most of this page to chat')];
+    el('label', { className: 'tick' }, el('input', { type: 'checkbox', checked: !!p.chat, on: { change: (e) => go({ op: 'chatPage', on: e.target.checked }) } }), 'Give most of this page to chat'), p.chat ? el('p', { css: { margin: 0 } }, 'To pick which scenes and sources sit beside the chat, press Done, then Choose beside each list.') : ''];
 }
 function drawBuilder() {
   const box = $('builder'); box.hidden = !editing; $('side').hidden = editing; $('body').classList.toggle('picked', !!(editing && draft));
@@ -315,7 +325,7 @@ function on(m) {
     if (setupOpen) { const k = JSON.stringify([m.obs.connected, m.obs.problem, m.twitch.connected, m.twitch.signin, m.twitch.problem]); if (k !== shownSetup && !(document.activeElement && document.activeElement.matches('#setup input:not([type=checkbox])'))) drawSetup(); shownSetup = k; return; }
     drawTop(); drawGrid(); drawSide();
     if (editing && lists !== JSON.stringify([st.obs.scenes, st.obs.audio.length, st.obs.connected]) && !$('builder').contains(document.activeElement)) drawBuilder();
-  } else if (m.t === 'deck') { deck = m.deck; if (draft && !draft.isNew && !deck.pages.some((p) => p.buttons.some((b) => b.id === draft.id))) draft = null; if (!setupOpen) { drawTop(); drawTabs(); drawGrid(); if (!draft) drawBuilder(); } }
+  } else if (m.t === 'deck') { deck = m.deck; if (draft && !draft.isNew && !deck.pages.some((p) => p.buttons.some((b) => b.id === draft.id))) draft = null; if (!setupOpen) { drawTop(); drawTabs(); drawGrid(); drawSwitches(); if (!draft) drawBuilder(); } }
   else if (m.t === 'meters') { for (const [n, f] of faders) f.bar.style.clipPath = `inset(0 ${100 - (f.muted ? 0 : (m.m[n] || 0) * 100)}% 0 0)`; }
   else if (m.t === 'shot') { if (/^data:image\/(jpe?g|png);/.test(m.src)) { $('shot').src = m.src; $('shot').hidden = false; $('nopic').hidden = true; } }
   else if (m.t === 'chat') addLine(m.line);

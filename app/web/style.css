@@ -60,6 +60,7 @@ aside{width:clamp(300px,25vw,400px);flex:none;overflow-y:auto;scrollbar-width:th
 .bigchat .key{aspect-ratio:auto;height:66px;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:4px 12px 8px;border-width:2px;container-type:normal}
 .bigchat .key .top{display:contents;font-size:0}.bigchat .key svg{width:26px}.bigchat .key .name{font-size:18px;-webkit-line-clamp:2}
 #switches{flex:none;display:grid;gap:8px}#switches h2{font-size:21px}#switches p{margin:0;color:var(--dim)}
+.switchtop{display:flex;align-items:center;gap:8px;min-height:44px}.switchtop h2{flex:1}.switch.choice[aria-pressed=true]{background:var(--well);color:var(--ink);border:2px solid var(--on)}.switch.choice[aria-pressed=false]{background:none;border:2px dashed var(--edge);color:var(--dim)}
 .switchset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .switch{display:flex;flex-direction:column;justify-content:center;text-align:left;min-height:52px;padding:5px 11px;line-height:1.2;border:1px solid var(--line)}.switch>*{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.switch span{font-size:13px;font-weight:500}.switch span:empty{display:none}
 .switch[aria-pressed=true]{background:var(--on);color:var(--dark);border-color:transparent}.switch.scene[aria-pressed=true]{background:var(--red)}.switch[aria-pressed=false] span{color:var(--dim)}

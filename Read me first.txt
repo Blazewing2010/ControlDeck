@@ -1,4 +1,4 @@
-CONTROL DECK 1.2.0
+CONTROL DECK 1.2.1
 
 A stream deck for OBS, Twitch and Windows that runs on any screen in the house.
 Needs 64-bit Windows 10 or 11.
@@ -30,7 +30,7 @@ Press Program buttons, then tap a button to change it or Add to make one.
 THE CHAT SCREEN
 Open Chat at the top. Chat fills most of the window, with your picture, scenes, sources and sound beside it.
 A- and A+ change the text size on that device. Any page can look like this: press Program buttons, then tick
-Give most of this page to chat.
+Give most of this page to chat. Press Choose beside Scenes or Sources to pick which ones show there.
 
 GOOD TO KNOW
 - Closing the window leaves the deck running for your other screens. Stop it from Setup.
