@@ -275,6 +275,7 @@ const recolor = () => { for (const b of document.querySelectorAll('#lines b')) b
 const keepLook = () => { keep.set('theme', Looks.id); if (Looks.now.mine) keep.set('mine', JSON.stringify(Looks.now.d)); };
 // Another screen may have changed or deleted the look this one wears
 function freshLook() { if (making || !Looks.now.mine) return; const d = deck.looks.find((l) => l.id === Looks.id); if (d && JSON.stringify(d) === JSON.stringify(Looks.now.d)) return; Looks.set(Looks.id, deck.looks); keepLook(); recolor(); }
+const turnYear = () => { if (making || !Looks.turned()) return; Looks.set('year'); recolor(); drawGrid(); }; setInterval(turnYear, 60000); document.addEventListener('visibilitychange', turnYear);
 function startMaking(d) { making = { d: Looks.tidy(d || { ...Looks.BLANK, name: '' }), was: Looks.id, picture: '', shown: '' }; if (!d) making.d.id = undefined; drawSetup(); $('setup').scrollTop = 0; }
 function stopMaking(id) { making = null; Looks.set(id, deck.looks); keepLook(); recolor(); drawSetup(); }
 // Shrinks a picture to a size every screen can load quickly
@@ -326,10 +327,10 @@ function drawSetup() {
             (() => { const c = el('input', { id: 'cid', placeholder: 'Client ID', value: info.clientId, autocomplete: 'off' }); return el('div', { className: 'row' }, el('div', { className: 'grow' }, c), btn('Connect Twitch', tried(() => ask('twitch', { clientId: c.value })), { className: 'gold' })); })()];
   if (making) { box.replaceChildren(makerPage()); box.hidden = false; $('app').hidden = true; box.scrollTop = at; return; }
   const wear = (id) => { Looks.set(id, deck.looks); keepLook(); recolor(); drawSetup(); };
-  const tile = (id, t) => { const b = el('button', { type: 'button', className: 'look', 'data-theme': id, 'aria-pressed': String(id === Looks.id), on: { click: () => wear(id) } }, el('b', {}, t.name), el('small', {}, t.say), el('span', { className: 'dots' }, t.lamp.slice(0, 5).map((c) => el('i', { css: { background: c } })))); if (t.mine) Looks.dress(b, t); return b; };
+  const tile = (id, t, as) => { const b = el('button', { type: 'button', className: as ? 'look year' : 'look', 'data-theme': as || id, 'aria-pressed': String(id === Looks.id), on: { click: () => wear(id) } }, el('b', {}, t.name), el('small', {}, t.say), el('span', { className: 'dots' }, t.lamp.slice(0, 5).map((c) => el('i', { css: { background: c } })))); if (t.mine) Looks.dress(b, t); return b; };
   const own = Looks.now.mine && deck.looks.find((l) => l.id === Looks.id);
   const looks = el('section', {}, el('h2', {}, 'Look'), el('p', {}, 'Each screen can wear its own. This changes only the screen you are on.'),
-    el('div', { id: 'looks', role: 'group', 'aria-label': 'Look' }, deck.looks.map((l) => tile(l.id, Looks.make(l))), Object.entries(Looks.T).map(([id, t]) => tile(id, t)), el('button', { type: 'button', className: 'look new', on: { click: () => startMaking(null) } }, el('b', {}, 'Make your own'), el('small', {}, 'Colors, font, shape and picture'))),
+    el('div', { id: 'looks', role: 'group', 'aria-label': 'Look' }, deck.looks.map((l) => tile(l.id, Looks.make(l))), Object.entries(Looks.T).map(([id, t]) => tile(id, t)), tile('year', { name: 'Turning year', say: `${Looks.T[Looks.today()].name} now, changes by itself`, lamp: ['#86c458', '#ffc53d', '#d9662c', '#86bdf0'] }, Looks.today()), el('button', { type: 'button', className: 'look new', on: { click: () => startMaking(null) } }, el('b', {}, 'Make your own'), el('small', {}, 'Colors, font, shape and picture'))),
     own ? el('div', { className: 'row' }, btn('Change ' + (own.name || 'this look'), () => startMaking(own)), btn('Copy it', () => startMaking({ ...own, id: undefined, pic: '', name: (own.name || 'My look').slice(0, 25) + ' 2' })), btn('Delete it', tried(async () => { if (!confirmDrop) { confirmDrop = true; drawSetup(); setTimeout(() => { confirmDrop = false; if (setupOpen && !making) drawSetup(); }, 4000); return; } confirmDrop = false; await ask('dropLook', { id: own.id }); }), { className: 'danger' })) : null);
   if (confirmDrop && own) looks.querySelector('.danger').textContent = 'Tap again to delete it';
   const parts = [

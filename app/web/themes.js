@@ -63,21 +63,27 @@
     const v = { bg, panel, raise, well, ink, dim, line, edge, good, bad, link, icon: nudge(d.pick, near, 3.1, ...cloth.flat()), on: ON, onink: inkOn(ON), red: RED, redink: inkOn(RED), dark: K, pick: d.pick, pickink: inkOn(d.pick), focus: nudge(d.pick, near, 4.6, bg), keyedge: mix(d.bg, d.pick, .5), keylight: '#ffffff22', head: panel, headline: d.pick, frame: d.pick, m1: d.lamp[2], toast: ink, toastink: bg, serif: `"${d.font}",Georgia,serif`, hw: ['Alegreya', 'Cinzel', 'Atkinson Hyperlegible', 'Merienda'].includes(d.font) ? 700 : ['Saira', 'Quicksand', 'Comfortaa', 'Chakra Petch', 'Exo 2', 'Josefin Sans'].includes(d.font) ? 600 : 400, fs: FONTS[d.font], motif: d.motif ? `url(art/m-${d.motif}.svg)` : 'none', scene: d.pic && d.id ? `url(looks/${d.id}-${d.pic}.jpg)` : d.scene ? `url(art/${d.scene}.svg)` : 'none' };
     return fill({ mine: true, d, name: d.name || 'My look', say: 'Made by you', top: panel, light, ink: K, inks, spark: [d.pick, d.lamp[1], d.lamp[4]], lamp: d.lamp, cloth, v });
   };
-  if (typeof module !== 'undefined') { module.exports = { T, FONTS, SHAPES, MOTIFS, SCENES, BLANK, tidy, make, ratio }; return; }
+  // The season on this device's date. South of the equator the year runs the other way round.
+  const SOUTH = /^(Australia|Antarctica)\/|^Pacific\/(Auckland|Chatham|Fiji|Tongatapu|Apia|Noumea|Tahiti|Port_Moresby)$|^Africa\/(Johannesburg|Maputo|Harare|Lusaka|Windhoek|Gaborone|Maseru|Mbabane|Luanda|Lubumbashi|Blantyre)$|^Indian\/(Antananarivo|Mauritius|Reunion)$|^America\/(Argentina\/.+|Buenos_Aires|Sao_Paulo|Montevideo|Asuncion|Santiago|Punta_Arenas|La_Paz|Lima|Bahia|Campo_Grande|Cuiaba)$/;
+  const season = (at, zone) => { const d = (at.getMonth() + 1) * 100 + at.getDate(), i = d < 320 || d >= 1221 ? 3 : d < 621 ? 0 : d < 922 ? 1 : 2; return ['spring', 'summer', 'fall', 'winter'][SOUTH.test(zone) ? (i + 2) % 4 : i]; };
+  const today = () => { let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* old browser */ } return season(new Date(), zone); };
+  if (typeof module !== 'undefined') { module.exports = { T, season, FONTS, SHAPES, MOTIFS, SCENES, BLANK, tidy, make, ratio }; return; }
   // Chat names keep their own colour, moved just far enough to be read on the panel
   const legible = (c) => { const v = api.now.v; return v ? nudge(c, v.ink, 4.5, v.panel) : c; };
   const html = document.documentElement, vars = ['motif', 'scene'];
   // Puts a look someone made on an element: its colours become style values, its shape an attribute
   const dress = (e, t) => { e.setAttribute('data-theme', 'mine'); e.setAttribute('data-shape', t.d.shape); e.setAttribute('data-pic', t.d.pic && t.d.id ? 'own' : ''); e.setAttribute('data-motif', t.d.motif ? '1' : ''); e.setAttribute('data-veil', t.d.veil); for (const k in t.v) { e.style.setProperty('--' + k, t.v[k]); if (!vars.includes(k)) vars.push(k); } };
-  const api = root.Looks = { T, FONTS, SHAPES, MOTIFS, SCENES, BLANK, tidy, make, dress, legible, id: 'academic', now: T.academic,
-    wear(t, id) {
+  const api = root.Looks = { T, FONTS, SHAPES, MOTIFS, SCENES, BLANK, tidy, make, dress, legible, today, id: 'academic', now: T.academic,
+    wear(t, id, as) {
       for (const k of vars) html.style.removeProperty('--' + k);
       for (const k of ['shape', 'pic', 'motif', 'veil']) html.removeAttribute('data-' + k);
-      api.id = id; api.now = t; if (t.mine) dress(html, t); else html.setAttribute('data-theme', id);
+      api.id = id; api.now = t; if (t.mine) dress(html, t); else html.setAttribute('data-theme', as || id);
       const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t.top;
     },
     // id is one of the looks above, or the id of a look in the list of made ones
-    set(id, made) { const d = (made || []).find((x) => x.id === id); if (d) return api.wear(make(d), id); if (!Object.prototype.hasOwnProperty.call(T, id)) id = 'academic'; api.wear(T[id], id); }
+    set(id, made) { const d = (made || []).find((x) => x.id === id); if (d) return api.wear(make(d), id); if (id === 'year') return api.wear(T[today()], id, today()); if (!Object.prototype.hasOwnProperty.call(T, id)) id = 'academic'; api.wear(T[id], id); },
+    // True when the season has changed since the look was put on
+    turned: () => api.id === 'year' && !api.now.mine && api.now !== T[today()]
   };
   // The look you wore last is kept on this device, so the deck opens in it straight away
   let was = '', mine = null; try { was = localStorage.getItem('deck.theme') || ''; mine = JSON.parse(localStorage.getItem('deck.mine') || 'null'); } catch (e) { /* private mode */ }

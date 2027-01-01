@@ -14,7 +14,7 @@ const ROOT = path.join(__dirname, '..'), WEB = path.join(ROOT, 'web');
 // Settings live in the Windows profile, so that a new version never replaces them. An older copy keeps the folder it already uses.
 const HERE = path.join(ROOT, 'data');
 const DATA = process.env.DECK_DATA || (fs.existsSync(path.join(HERE, 'secrets.json')) || !WIN || !process.env.LOCALAPPDATA ? HERE : path.join(process.env.LOCALAPPDATA, 'Control Deck'));
-const VERSION = '1.6.0';
+const VERSION = '1.7.0';
 const { clientId: OURS } = require('./twitch-app.json'); // when set, people can sign in to Twitch without registering anything
 const PORT = +process.env.DECK_PORT || 4747, FIND = +process.env.DECK_FIND || 4748;
 const QUIET = process.argv.includes('--background');

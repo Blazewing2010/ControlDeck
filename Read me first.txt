@@ -1,4 +1,4 @@
-CONTROL DECK 1.6.0
+CONTROL DECK 1.7.0
 
 A stream deck for OBS, Twitch and Windows that runs on any screen in the house.
 Needs 64-bit Windows 10 or 11.

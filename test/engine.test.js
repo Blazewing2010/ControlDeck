@@ -53,3 +53,9 @@ test('older decks gain the chat page once', () => {
   const names = old.pages.map((p) => p.name); assert.ok(upgrade(old)); assert.ok(old.pages[1].chat); assert.equal(old.pages[1].buttons[0].label, 'Mute mic'); assert.notEqual(old.pages[1].buttons[0].id, 'aaaaaaaaaaaa');
   assert.deepEqual(old.pages.filter((p) => !p.chat).map((p) => p.name), names); old.pages.splice(1, 1); assert.equal(upgrade(old), false); assert.equal(old.pages.length, names.length, 'a deleted chat page stays deleted');
 });
+
+test('the turning year changes on the first day of each season', () => {
+  const { season } = require('../app/web/themes.js'), on = (m, d, z = 'America/Edmonton') => season(new Date(2027, m - 1, d, 12), z);
+  for (const [m, d, name] of [[1, 1, 'winter'], [3, 19, 'winter'], [3, 20, 'spring'], [6, 20, 'spring'], [6, 21, 'summer'], [9, 21, 'summer'], [9, 22, 'fall'], [12, 20, 'fall'], [12, 21, 'winter'], [12, 31, 'winter']]) assert.equal(on(m, d), name, `${m}/${d}`);
+  assert.equal(on(1, 1, 'Australia/Sydney'), 'summer'); assert.equal(on(7, 1, 'America/Sao_Paulo'), 'winter'); assert.equal(on(1, 1, ''), 'winter');
+});
