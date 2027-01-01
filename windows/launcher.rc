@@ -2,8 +2,8 @@
 1 ICON "../app/icon.ico"
 1 24 "launcher.manifest"
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 1,5,0,0
-PRODUCTVERSION 1,5,0,0
+FILEVERSION 1,6,0,0
+PRODUCTVERSION 1,6,0,0
 FILETYPE VFT_APP
 BEGIN
   BLOCK "StringFileInfo"
@@ -12,8 +12,8 @@ BEGIN
     BEGIN
       VALUE "FileDescription", "Control Deck"
       VALUE "ProductName", "Control Deck"
-      VALUE "FileVersion", "1.5.0"
-      VALUE "ProductVersion", "1.5.0"
+      VALUE "FileVersion", "1.6.0"
+      VALUE "ProductVersion", "1.6.0"
       VALUE "OriginalFilename", "Control Deck.exe"
     END
   END

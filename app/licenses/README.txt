@@ -27,6 +27,10 @@ Marcellus typeface, SIL Open Font License 1.1: marcellus-OFL.txt
 MedievalSharp typeface, SIL Open Font License 1.1: medievalsharp-OFL.txt
 Patrick Hand typeface, SIL Open Font License 1.1: patrick-hand-OFL.txt
 Trade Winds typeface, SIL Open Font License 1.1: trade-winds-OFL.txt
+Berkshire Swash typeface, SIL Open Font License 1.1: berkshire-swash-OFL.txt
+Courgette typeface, SIL Open Font License 1.1: courgette-OFL.txt
+Lilita One typeface, SIL Open Font License 1.1: lilita-one-OFL.txt
+Merienda typeface, SIL Open Font License 1.1: merienda-OFL.txt
 Permanent Marker typeface, Apache License 2.0: permanent-marker-license.txt
 Smokum typeface, Apache License 2.0: smokum-license.txt
 Special Elite typeface, Apache License 2.0: special-elite-license.txt
