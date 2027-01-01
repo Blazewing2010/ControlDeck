@@ -25,9 +25,12 @@
   <div id="body">
     <main id="grid"></main>
     <aside id="side">
+      <div id="rail">
       <section id="monitor" aria-label="On stream now"><div id="tally"><div id="picture"><img id="shot" alt="" hidden><p id="nopic"></p></div><div id="under"><span>Program</span><span id="scene"></span></div></div></section>
+      <section id="switches" aria-label="Scenes and sources"></section>
       <section id="faders" aria-label="Sound levels"></section>
-      <section id="chat" aria-label="Twitch chat"><h2>Chat</h2><div id="lines"></div><form id="say"><input id="sayText" aria-label="Message to chat" placeholder="Say something" maxlength="500" autocomplete="off"><button class="bright">Send</button></form></section>
+      </div>
+      <section id="chat" aria-label="Twitch chat"><div id="chatTop"><h2>Chat</h2><button type="button" id="smaller" aria-label="Smaller chat text">A−</button><button type="button" id="larger" aria-label="Larger chat text">A+</button></div><div id="lines"></div><button type="button" id="newest" class="gold" hidden>Jump to the newest messages</button><form id="say"><input id="sayText" aria-label="Message to chat" placeholder="Say something" maxlength="500" autocomplete="off"><button class="bright">Send</button></form></section>
     </aside>
     <aside id="builder" aria-label="Button builder" hidden></aside>
   </div>

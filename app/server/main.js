@@ -6,14 +6,14 @@ const { spawn } = require('child_process');
 const { Obs, REQUESTS } = require('./obs.js');
 const { Twitch } = require('./twitch.js');
 const { Pc, WIN } = require('./pc.js');
-const { first, seed, uid } = require('./defaults.js');
+const { first, seed, uid, upgrade } = require('./defaults.js');
 const { A } = require('../web/actions.js');
 
 const ROOT = path.join(__dirname, '..'), WEB = path.join(ROOT, 'web');
 // Settings live in the Windows profile, so that a new version never replaces them. An older copy keeps the folder it already uses.
 const HERE = path.join(ROOT, 'data');
 const DATA = process.env.DECK_DATA || (fs.existsSync(path.join(HERE, 'secrets.json')) || !WIN || !process.env.LOCALAPPDATA ? HERE : path.join(process.env.LOCALAPPDATA, 'Control Deck'));
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const { clientId: OURS } = require('./twitch-app.json'); // when set, people can sign in to Twitch without registering anything
 const PORT = +process.env.DECK_PORT || 4747, FIND = +process.env.DECK_FIND || 4748;
 const QUIET = process.argv.includes('--background');
@@ -28,7 +28,7 @@ const log = (m) => { const l = `${new Date().toISOString()} ${m}`; try { console
 process.on('unhandledRejection', (e) => log('error: ' + (e && e.stack || e)));
 process.on('uncaughtException', (e) => { log('error: ' + e.stack); if (e.code === 'EADDRINUSE') process.exit(1); });
 
-const cfg = read('deck.json', first);
+const cfg = read('deck.json', first); const upgraded = upgrade(cfg);
 const secret = read('secrets.json', () => ({}));
 secret.here = secret.here || randomBytes(24).toString('hex'); secret.devices = secret.devices || []; secret.twitch = secret.twitch || {}; secret.obs = secret.obs || {};
 const saveSecret = () => write('secrets.json', secret);
@@ -66,6 +66,7 @@ setInterval(async () => {
   shooting = true;
   try { const r = await obs.call('GetSourceScreenshot', { sourceName: obs.state.scene, imageFormat: 'jpg', imageWidth: 480, imageCompressionQuality: 60 }); for (const s of screens) if (s.watch && s.res.writableLength < 65536) send({ t: 'shot', src: r.imageData }, s); } catch { /* a scene change can interrupt it */ } finally { shooting = false; }
 }, 1000);
+if (upgraded) saveDeck();
 setInterval(() => { for (const s of screens) s.res.write(': still here\n\n'); }, 15000);
 
 // Pairing: a six digit code shown on a screen that is already paired
@@ -104,6 +105,7 @@ const edits = {
   addPage({ name }) { const p = { id: uid(), name: text(name, 30) || 'New page', buttons: [] }; cfg.pages.push(p); return { id: p.id }; },
   namePage({ page, name }) { find(page).name = text(name, 30) || 'Page'; },
   dropPage({ page }) { if (cfg.pages.length < 2) throw new Error('Keep at least one page'); find(page); cfg.pages = cfg.pages.filter((p) => p.id !== page); },
+  chatPage({ page, on }) { const p = find(page); if (on) p.chat = true; else delete p.chat; },
   movePage({ page, by }) { const i = cfg.pages.indexOf(find(page)); const [p] = cfg.pages.splice(i, 1); cfg.pages.splice(Math.max(0, Math.min(cfg.pages.length, i + (+by || 0))), 0, p); }
 };
 const find = (id) => { const p = cfg.pages.find((x) => x.id === id); if (!p) throw new Error('That page is gone'); return p; };

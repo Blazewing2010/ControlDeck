@@ -120,7 +120,7 @@ class Twitch extends EventEmitter {
         if (m.payload.subscription.type === 'channel.raid') { this.raider = { id: ev.from_broadcaster_user_id, name: ev.from_broadcaster_user_name }; this.emit('toast', `${ev.from_broadcaster_user_name} raided with ${ev.viewers}`); } else {
           if (ev.chatter_user_id !== this.me) this.chatter = { id: ev.chatter_user_id, name: ev.chatter_user_name };
           const line = { id: ev.message_id, who: ev.chatter_user_name, color: ev.color || '', text: ev.message.text };
-          this.chat = this.chat.concat(line).slice(-60); this.emit('chat', line);
+          this.chat = this.chat.concat(line).slice(-200); this.emit('chat', line);
         }
       }
     };

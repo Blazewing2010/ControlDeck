@@ -9,7 +9,7 @@ const run = (...steps) => ask('press', { steps });
 test.before(async () => { obs = fakes.obs(14455, 'pw'); tw = fakes.twitch(14749); fs.writeFileSync(path.join(dir, 'secrets.json'), JSON.stringify({ obs: { host: '127.0.0.1', port: 14455, password: 'pw' } })); await boot(); });
 test.after(() => { p.kill(); obs.close(); tw.close(); tw.chat.forEach((w) => w.terminate()); setTimeout(() => process.exit(), 200); });
 
-test('fills the deck from OBS', async () => { await until(() => st.obs.connected && deck.pages[1].buttons.length === 5, 'seeded'); assert.equal(deck.pages.find((x) => x.auto === 'sources').buttons.length, 6); assert.ok(deck.pages[0].buttons.some((b) => b.label === 'Take a break')); });
+test('fills the deck from OBS', async () => { await until(() => st.obs.connected && deck.pages.find((x) => x.id === 'scenes').buttons.length === 5, 'seeded'); assert.equal(deck.pages.find((x) => x.auto === 'sources').buttons.length, 6); assert.ok(deck.pages[0].buttons.some((b) => b.label === 'Take a break')); });
 test('OBS actions change OBS and light up', async () => {
   assert.equal((await run({ a: 'scene', scene: 'Just chatting' })).code, 200); await until(() => st.obs.scene === 'Just chatting', 'scene');
   await run({ a: 'source', source: 'Chat box', mode: 'Toggle' }); await until(() => st.obs.items['Just chatting'].find((x) => x.name === 'Chat box').on, 'source on');
@@ -38,7 +38,7 @@ test('editing, undo, and surviving a restart', async () => {
   const { id } = await ask('edit', { op: 'put', page: 'live', button: { label: 'Mine', color: 'Red', steps: [{ a: 'keys', keys: 'Ctrl+F1' }] } }); await until(() => deck.pages[0].buttons.at(-1).id === id, 'added');
   await ask('edit', { op: 'move', page: 'live', id, to: 'twitch' }); await until(() => deck.pages.find((x) => x.id === 'twitch').buttons.at(-1).id === id, 'moved'); await ask('edit', { op: 'drop', page: 'twitch', id }); await ask('edit', { op: 'undo' }); await until(() => deck.pages.find((x) => x.id === 'twitch').buttons.at(-1).id === id, 'undone');
   assert.equal((await ask('press', { id: 'mine' })).code, 200); assert.equal((await ask('edit', { op: 'constructor' })).code, 400);
-  const scenes = deck.pages[1].buttons[0].id; await ask('edit', { op: 'drop', page: 'scenes', id: scenes }); p.kill(); await sleep(300); st = {}; await boot(); await until(() => st.obs.connected && st.twitch.connected, 'back'); await sleep(200); assert.equal(deck.pages[1].buttons.length, 4, 'a deleted scene button stays deleted');
+  const scenes = deck.pages.find((x) => x.id === 'scenes').buttons[0].id; await ask('edit', { op: 'drop', page: 'scenes', id: scenes }); p.kill(); await sleep(300); st = {}; await boot(); await until(() => st.obs.connected && st.twitch.connected, 'back'); await sleep(200); assert.equal(deck.pages.find((x) => x.id === 'scenes').buttons.length, 4, 'a deleted scene button stays deleted');
 });
 test('strangers are kept out', async () => {
   const bad = { Authorization: '' }; for (const n of ['press', 'edit', 'setup', 'program', 'computer']) assert.equal((await ask(n, {}, bad)).code, 401, n); assert.equal((await fetch(U + '/api/events')).status, 401);
@@ -48,3 +48,8 @@ test('strangers are kept out', async () => {
   for (let i = 0; i < 5; i++) await ask('pair', { pin: '0' }, bad); assert.equal((await ask('pair', { pin: (await ask('setup')).pin }, bad)).code, 429);
 });
 test('reconnects when OBS restarts', async () => { obs.close(); await until(() => !st.obs.connected, 'noticed'); obs = fakes.obs(14455, 'pw'); await until(() => st.obs.connected, 'reconnected'); });
+test('older decks gain the chat page once', () => {
+  const { first, upgrade } = require('../app/server/defaults.js'), old = first(); old.v = 1; old.pages = old.pages.filter((p) => !p.chat); old.pages[0].buttons.push({ id: 'aaaaaaaaaaaa', label: 'Mute mic', color: 'Red', steps: [{ a: 'mute', input: 'Mic' }] });
+  const names = old.pages.map((p) => p.name); assert.ok(upgrade(old)); assert.ok(old.pages[1].chat); assert.equal(old.pages[1].buttons[0].label, 'Mute mic'); assert.notEqual(old.pages[1].buttons[0].id, 'aaaaaaaaaaaa');
+  assert.deepEqual(old.pages.filter((p) => !p.chat).map((p) => p.name), names); old.pages.splice(1, 1); assert.equal(upgrade(old), false); assert.equal(old.pages.length, names.length, 'a deleted chat page stays deleted');
+});

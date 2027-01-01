@@ -51,6 +51,20 @@ aside{width:clamp(300px,25vw,400px);flex:none;overflow-y:auto;scrollbar-width:th
 #chat{flex:1;min-height:200px;display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}#chat h2{font-size:21px}
 #lines{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overflow-wrap:anywhere}#lines>:first-child{margin-top:auto}#lines p{margin:0}#lines .none{color:var(--dim)}
 #say{display:flex;gap:8px}#say button{flex:none}
+#rail{display:contents}#chatTop{display:flex;align-items:center;gap:8px;flex:none}#chatTop h2{flex:1}#chatTop button{display:none}#newest{flex:none}
+#body.bigchat{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) clamp(290px,26vw,400px);gap:12px 16px}
+.bigchat #side{display:contents}.bigchat #rail{display:flex;flex-direction:column;gap:14px;grid-area:1/2/3/3;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.bigchat #chat{grid-area:1/1;min-height:0}.bigchat #chatTop button{display:block;min-width:52px}.bigchat #chatTop h2{font-size:26px}
+.bigchat #lines{font-size:var(--chat,24px);line-height:1.35;gap:.45em}.bigchat #lines b{font-weight:700}
+.bigchat main{grid-area:2/1;flex:none;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;max-height:150px;padding:0}
+.bigchat .key{aspect-ratio:auto;height:66px;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:4px 12px 8px;border-width:2px;container-type:normal}
+.bigchat .key .top{display:contents;font-size:0}.bigchat .key svg{width:26px}.bigchat .key .name{font-size:18px;-webkit-line-clamp:2}
+#switches{flex:none;display:grid;gap:8px}#switches h2{font-size:21px}#switches p{margin:0;color:var(--dim)}
+.switchset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.switch{display:flex;flex-direction:column;justify-content:center;text-align:left;min-height:52px;padding:5px 11px;line-height:1.2;border:1px solid var(--line)}.switch>*{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.switch span{font-size:13px;font-weight:500}.switch span:empty{display:none}
+.switch[aria-pressed=true]{background:var(--on);color:var(--dark);border-color:transparent}.switch.scene[aria-pressed=true]{background:var(--red)}.switch[aria-pressed=false] span{color:var(--dim)}
+.bigchat #switches{flex:0 1 auto;min-height:190px;overflow-y:auto;align-content:start;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.bigchat #faders{max-height:160px}
+@media(min-width:821px) and (max-height:760px){.bigchat main{display:flex;overflow-x:auto}.bigchat .key{flex:1 0 140px}.bigchat #monitor{width:70%;align-self:center}.bigchat #faders{max-height:108px}}
 #builder{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
 #builder>*{flex:none}
 #builder .final button{white-space:nowrap;padding-inline:12px}#builder .final{flex-wrap:nowrap;position:sticky;bottom:-16px;margin:0 -16px;padding:10px 16px;background:var(--panel);border-top:1px solid var(--line)}#builder h2{font-size:27px}.f{display:grid;gap:5px}.f>label,.f>b{font-weight:700}
@@ -76,5 +90,10 @@ label.tick{display:flex;gap:10px;align-items:center;min-height:44px}
  #body.picked main{display:none}
  header{position:sticky;top:0;z-index:2}#edit{padding:0 11px}#app.editing #air{display:none}
  #builder .final{bottom:0}
+ #app.chatting{height:100%;min-height:0}#body.bigchat{display:flex;gap:10px;padding-bottom:10px}.chatting nav{padding:8px 0}.chatting nav+#body{margin-top:-2px}
+ .bigchat #rail{order:1;flex:none;display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-auto-rows:max-content;gap:10px;height:clamp(130px,24vh,210px)}
+ .bigchat #monitor{grid-area:1/1;align-self:start;position:sticky;top:0}.bigchat #under span:first-child{display:none}.bigchat #switches{grid-column:2;overflow:visible}.bigchat #faders{grid-column:2;max-height:none}.bigchat #switches .switchset{grid-template-columns:minmax(0,1fr)}.bigchat .fader{grid-template-columns:minmax(0,1fr) 54px}.bigchat .fader input,.bigchat .meter{grid-column:1/-1}.bigchat .fader input{order:1}.bigchat .meter{order:2;margin:0}
+ .bigchat #chat{order:2;min-height:0;padding:10px}.bigchat #lines{max-height:none}
+ .bigchat main{order:3;display:flex;overflow-x:auto;max-height:none}.bigchat .key{flex:0 0 150px;height:58px}.bigchat .key .name{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){.key:active{transform:none}}

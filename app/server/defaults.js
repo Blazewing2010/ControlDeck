@@ -5,9 +5,12 @@ const { randomBytes } = require('crypto');
 const uid = () => randomBytes(6).toString('hex');
 const S = (a, v) => ({ ...fresh(a), ...v });
 const B = (label, ...steps) => ({ id: uid(), label, color: A[steps[0].a].color, steps });
+// A page where chat takes most of the window. Scenes, sources and sound sit beside it; these buttons run along the bottom.
+const chatPage = () => ({ id: 'chat', name: 'Chat', chat: true, buttons: [B('Clip that', S('clip')), B('Mark a highlight', S('mark')), B('Shout out raider', S('shout')), B('', S('chatmode')), B('', S('shield'))] });
 const first = () => ({
-  v: 1, seeded: false, seen: {}, pages: [
+  v: 2, seeded: false, seen: {}, pages: [
     { id: 'live', name: 'Live', buttons: [B('', S('stream')), B('', S('rec')), B('Clip that', S('clip')), B('Mark a highlight', S('mark')), B('Instant replay', S('replay'))] },
+    chatPage(),
     { id: 'scenes', name: 'Scenes', auto: 'scenes', buttons: [] },
     { id: 'sources', name: 'Sources', auto: 'sources', buttons: [] },
     { id: 'sound', name: 'Sound', auto: 'audio', buttons: [B('', S('vol')), B('', S('vol', { what: 'Down' })), B('Mute computer', S('vol', { what: 'Mute' })), B('', S('media')), B('', S('media', { what: 'Next song' })), B('', S('media', { what: 'Last song' }))] },
@@ -16,6 +19,16 @@ const first = () => ({
     { id: 'profiles', name: 'Profiles', auto: 'profiles', buttons: [B('', S('vcam')), B('', S('studio')), B('', S('replaybuf'))] }
   ]
 });
+// Decks made before 1.2.0 get the chat page once, after the first page. Everything else stays as it was.
+function upgrade(cfg) {
+  if (cfg.v >= 2) return false;
+  cfg.v = 2;
+  const p = chatPage(), mute = cfg.pages.flatMap((x) => x.buttons).find((b) => b.steps.length === 1 && b.steps[0].a === 'mute');
+  if (cfg.pages.some((x) => x.id === p.id)) p.id = uid();
+  if (mute) p.buttons.unshift({ ...JSON.parse(JSON.stringify(mute)), id: uid() });
+  cfg.pages.splice(1, 0, p);
+  return true;
+}
 // Adds buttons for things in OBS that the deck has not offered before. A button you delete stays deleted.
 function seed(cfg, o) {
   if (!cfg.seen[o.coll]) { if (cfg.seeded) return false; cfg.seen[o.coll] = {}; }
@@ -37,6 +50,7 @@ function seed(cfg, o) {
       if (brb && mic) live.buttons.push(B('Take a break', S('scene', { scene: brb }), S('mute', { input: mic.name, mode: 'Mute' }), S('say', { text: 'Back in a few minutes!' })));
       live.buttons.push(B('Shout out raider', S('shout')), B('', S('ad')), B('', S('shield')));
     }
+    const chat = cfg.pages.find((p) => p.chat); if (chat && mic) chat.buttons.unshift(B('Mute mic', S('mute', { input: mic.name })));
     cfg.seeded = changed = true;
   }
   add(page('scenes'), 'scenes', o.scenes, scene);
@@ -46,4 +60,4 @@ function seed(cfg, o) {
   add(page('profiles'), 'colls', o.colls, (n) => B('', S('coll', { coll: n })));
   return changed;
 }
-module.exports = { first, seed, uid };
+module.exports = { first, seed, uid, upgrade };

@@ -77,7 +77,14 @@ function drawTabs() {
   if (editing) tabs.push(btn('+', tried(async () => { const r = await ask('edit', { op: 'addPage', name: 'New page' }); page = r.id; draft = null; draw(); }), { className: 'plus', 'aria-label': 'Add a page' }));
   $('tabs').replaceChildren(...tabs);
 }
+// A page can give most of the window to chat. Its own buttons become a strip, with scenes, sources and sound beside it.
+function layout() {
+  const big = !!pageNow().chat && !editing, was = $('body').classList.contains('bigchat');
+  $('app').classList.toggle('chatting', big); $('body').classList.toggle('bigchat', big); $('grid').hidden = big && !pageNow().buttons.length;
+  if (big !== was) { drawSwitches(); toNewest(); }
+}
 function drawGrid() {
+  layout();
   const p = pageNow(), keys = p.buttons.map((b) => {
     const x = draft && draft.id === b.id ? draft : b, s = x.steps[0], d = A[s.a], on = lit(s, st), color = LAMP[x.color] ? x.color : 'White';
     const name = armed === b.id ? 'Tap again to end' : x.label || nameOf(s, st);
@@ -109,7 +116,21 @@ async function press(b) {
 
 // ---------- Side: monitor, sound, chat ----------
 const faders = new Map();
+let switchesAre = '';
+function drawSwitches() {
+  const box = $('switches'), o = st.obs, big = $('body').classList.contains('bigchat'); box.hidden = !big;
+  if (!big) return;
+  const seen = new Set(), items = (o.items[o.scene] || []).filter((i) => !seen.has(i.name) && seen.add(i.name));
+  const k = JSON.stringify([o.connected, o.streaming, o.scene, o.scenes, items.map((i) => [i.name, i.on])]); if (k === switchesAre) return; switchesAre = k;
+  const all = () => [...box.querySelectorAll('button')], had = all().indexOf(document.activeElement);
+  const one = (name, on, tag, cls, step) => el('button', { type: 'button', className: 'switch ' + cls, 'aria-pressed': String(on), title: name, on: { click: tried(() => ask('press', { steps: [step] })) } }, el('b', {}, name), el('span', {}, tag));
+  box.replaceChildren(...(!o.connected ? [el('p', {}, 'Your scenes and sources will appear here once OBS connects.')] : [
+    el('h2', {}, 'Scenes'), el('div', { className: 'switchset' }, o.scenes.map((n) => one(n, n === o.scene, n !== o.scene ? '' : o.streaming ? 'On air' : 'Showing', 'scene', { a: 'scene', scene: n }))),
+    el('h2', {}, 'Sources in this scene'), items.length ? el('div', { className: 'switchset' }, items.map((i) => one(i.name, i.on, i.on ? 'Shown' : 'Hidden', 'source', { a: 'source', source: i.name, scene: o.scene, mode: 'Toggle' }))) : el('p', {}, 'This scene has no sources.')]));
+  if (had >= 0 && all()[had]) all()[had].focus({ preventScroll: true });
+}
 function drawSide() {
+  drawSwitches();
   const o = st.obs, live = o.streaming || st.twitch.live;
   $('tally').className = live ? 'live' : ''; $('scene').textContent = o.scene || '';
   if (!o.connected) { $('shot').hidden = true; $('nopic').hidden = false; $('nopic').textContent = o.problem; } else if ($('shot').hidden) $('nopic').textContent = 'Waiting for a picture';
@@ -134,9 +155,15 @@ function addLine(l) {
   const box = $('lines'), low = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
   if (box.firstChild && box.firstChild.className === 'none') box.replaceChildren();
   box.append(el('p', {}, el('b', { css: { color: readable(l.color) } }, l.who), ' ' + l.text));
-  while (box.children.length > 60) box.firstChild.remove();
-  if (low) box.scrollTop = box.scrollHeight;
+  while (box.children.length > 200) box.firstChild.remove();
+  if (low) toNewest(); else $('newest').hidden = false;
 }
+function toNewest() { $('lines').scrollTop = $('lines').scrollHeight; $('newest').hidden = true; }
+$('newest').addEventListener('click', toNewest);
+$('lines').addEventListener('scroll', () => { const b = $('lines'); if (b.scrollHeight - b.scrollTop - b.clientHeight < 40) $('newest').hidden = true; });
+// Chat text size on the chat screen, remembered by each device
+function chatSize(by) { const n = Math.max(16, Math.min(44, (+keep.get('chatsize', 0) || (innerWidth <= 820 ? 18 : 24)) + by)); if (by) keep.set('chatsize', n); document.documentElement.style.setProperty('--chat', n + 'px'); $('smaller').disabled = n <= 16; $('larger').disabled = n >= 44; toNewest(); }
+$('smaller').addEventListener('click', () => chatSize(-2)); $('larger').addEventListener('click', () => chatSize(2)); chatSize(0);
 // Lifts dark chat colours so names stay readable on the dark panel
 function readable(c) { if (!/^#[0-9a-f]{6}$/i.test(c)) return '#e3bd74'; let v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); const lum = v[0] * .3 + v[1] * .59 + v[2] * .11; if (lum < 140) { const k = (140 - lum) / (255 - lum); v = v.map((x) => Math.round(x + (255 - x) * k)); } return `rgb(${v})`; }
 $('say').addEventListener('submit', tried(async (e) => { e.preventDefault(); const t = $('sayText').value.trim(); if (!t) return; await ask('say', { text: t }); $('sayText').value = ''; }));
@@ -190,7 +217,8 @@ function pageTools() {
   const p = pageNow(), i = deck.pages.indexOf(p), go = (b) => tried(() => ask('edit', { page: p.id, ...b }))();
   return [el('h2', {}, 'Pick a button to change'), el('p', { css: { margin: 0 } }, 'Tap any button to change what it does, or tap Add to make a new one.'),
     el('div', { className: 'f' }, el('label', { htmlFor: 'pname' }, 'Name of this page'), el('div', { className: 'row' }, el('div', { className: 'grow' }, el('input', { id: 'pname', value: p.name, maxLength: 30, on: { change: (e) => go({ op: 'namePage', name: e.target.value }) } })))),
-    el('div', { className: 'row' }, btn('Move page left', () => go({ op: 'movePage', by: -1 }), { disabled: i === 0 }), btn('Move page right', () => go({ op: 'movePage', by: 1 }), { disabled: i === deck.pages.length - 1 }), btn('Delete page', () => go({ op: 'dropPage' }), { className: 'danger', disabled: deck.pages.length < 2 }))];
+    el('div', { className: 'row' }, btn('Move page left', () => go({ op: 'movePage', by: -1 }), { disabled: i === 0 }), btn('Move page right', () => go({ op: 'movePage', by: 1 }), { disabled: i === deck.pages.length - 1 }), btn('Delete page', () => go({ op: 'dropPage' }), { className: 'danger', disabled: deck.pages.length < 2 })),
+    el('label', { className: 'tick' }, el('input', { type: 'checkbox', checked: !!p.chat, on: { change: (e) => go({ op: 'chatPage', on: e.target.checked }) } }), 'Give most of this page to chat')];
 }
 function drawBuilder() {
   const box = $('builder'); box.hidden = !editing; $('side').hidden = editing; $('body').classList.toggle('picked', !!(editing && draft));
@@ -271,7 +299,7 @@ $('gear').append(icon('gear')); $('gear').addEventListener('click', openSetup);
 
 // ---------- Connection ----------
 function columns() { const n = +keep.get('cols', 0), w = innerWidth; document.documentElement.style.setProperty('--cols', n || (w < 560 ? 3 : w < 820 ? 4 : w < 1100 ? 4 : w < 1800 ? 6 : 8)); }
-addEventListener('resize', () => { columns(); if (st && !setupOpen) drawTop(); }); columns();
+addEventListener('resize', () => { columns(); if (st && !setupOpen) { drawTop(); if ($('newest').hidden) toNewest(); } }); columns();
 function draw() { if (!deck || !st || setupOpen) return; $('app').hidden = false; $('pair').hidden = true; drawTop(); drawTabs(); drawGrid(); drawSide(); drawBuilder(); }
 let shownSetup = '', retry = null;
 // The first time, a deck with nothing connected opens on Setup, where the steps are
